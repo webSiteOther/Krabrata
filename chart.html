@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كرابراتا (KRABRATA) — ذكاء الأعمال والتحليلات المتقدمة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #EFE5D6; --bg-surface: #FAF6F0; --bg-card: #FFFFFF; --bg-gold-soft: #EFE3D0;
+      --brand-espresso: #3A261B; --brand-caramel: #A68358; --brand-saffron: #C86428;
+      --text-primary: #2B1B12; --text-secondary: #6B574A; --text-muted: #8E7B6E; --border-color: #DFD2C0;
+      --status-success: #2D6A4F; --status-success-bg: #E6F2EC;
+      --status-warning: #B86E14; --status-warning-bg: #FDF3E3;
+      --status-danger: #B5382A; --status-danger-bg: #FBEAE8;
+      --status-info: #2C5E8A; --status-info-bg: #E9F1F8;
+      --shadow-sm: 0 1px 3px rgba(58, 38, 27, 0.06);
+      --radius-md: 10px; --radius-lg: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Cairo', system-ui, sans-serif; background: var(--bg-canvas); color: var(--text-primary); line-height: 1.55; min-height: 100vh; overflow-x: hidden; }
+    .demo-banner { background: var(--brand-espresso); color: #F7EFE4; padding: 6px 20px; font-size: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .demo-banner strong { color: #F4B97A; }
+    .topbar { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow-sm); }
+    .brand-block { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--brand-caramel); }
+    .brand-title { font-size: 18px; font-weight: 800; color: var(--brand-espresso); }
+    .brand-subtitle { font-size: 12px; color: var(--text-secondary); }
+    .main-nav { display: flex; gap: 6px; background: var(--bg-canvas); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-color); flex-wrap: wrap; max-width: 100%; }
+    .nav-link { text-decoration: none; color: var(--text-secondary); font-size: 13px; font-weight: 700; padding: 7px 14px; border-radius: 7px; white-space: nowrap; }
+    .nav-link:hover { color: var(--brand-espresso); background: rgba(166, 131, 88, 0.14); }
+    .nav-link.active { background: var(--brand-espresso); color: #FFF; }
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
+    .filter-bar { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: var(--shadow-sm); }
+    select, input, button { font-family: inherit; }
+    select, input { padding: 7px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: #FFF; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
+    .btn-primary { background: var(--brand-espresso); color: #FFF; }
+    .btn-accent { background: var(--brand-saffron); color: #FFF; }
+    .btn-outline { background: var(--bg-card); color: var(--brand-espresso); border-color: var(--border-color); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .grid-2 > * { min-width: 0; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-sm); margin-bottom: 20px; min-width: 0; max-width: 100%; }
+    .grid-2 .card { margin-bottom: 0; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 15.5px; font-weight: 800; color: var(--brand-espresso); }
+    .card-sub { font-size: 12px; color: var(--text-muted); }
+    .chart-box { position: relative; height: 280px; width: 100%; }
+    .stat-box { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; }
+    .stat-box .lbl { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); }
+    .stat-box .val { font-size: 20px; font-weight: 800; color: var(--brand-espresso); margin-top: 2px; }
+    .quad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+    .quad-box { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-surface); }
+    .quad-box h4 { font-size: 13px; margin-bottom: 4px; }
+    .quad-box p { font-size: 12px; color: var(--text-secondary); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th { text-align: right; padding: 9px 10px; font-size: 11.5px; font-weight: 700; color: var(--text-secondary); border-bottom: 2px solid var(--border-color); background: var(--bg-surface); white-space: nowrap; }
+    td { padding: 9px 10px; border-bottom: 1px solid #EFE7DC; vertical-align: middle; text-align: right; }
+    tr:hover td { background: #FCF9F4; }
+    .badge { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-Star { background: var(--status-success-bg); color: var(--status-success); }
+    .badge-Plowhorse { background: var(--status-warning-bg); color: var(--status-warning); }
+    .badge-Puzzle { background: var(--status-info-bg); color: var(--status-info); }
+    .badge-Dog { background: var(--status-danger-bg); color: var(--status-danger); }
+    .badge-Critical { background: var(--status-danger-bg); color: var(--status-danger); }
+    .badge-Warning { background: var(--status-warning-bg); color: var(--status-warning); }
+    .badge-Opportunity { background: var(--status-success-bg); color: var(--status-success); }
+    .insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .insight-card { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color); border-right-width: 4px; background: var(--bg-surface); }
+    .insight-card.Critical { border-right-color: var(--status-danger); background: var(--status-danger-bg); }
+    .insight-card.Warning { border-right-color: var(--status-warning); background: var(--status-warning-bg); }
+    .insight-card.Opportunity { border-right-color: var(--status-success); background: var(--status-success-bg); }
+    @media (max-width: 1024px) { .grid-2, .quad-grid { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .container { padding: 12px; } .grid-4 { grid-template-columns: 1fr; } }
+    @media print { .demo-banner, .filter-bar, .main-nav { display: none !important; } .card { break-inside: avoid; box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    <div><strong>بيانات تجريبية — للعرض التوضيحي فقط</strong> · تحليلات ذكاء الأعمال مستخرجة مباشرة من سجلات النظام المحفوظة.</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sm btn-outline" onclick="exportMatrixCSV()">تصدير مصفوفة الأصناف CSV</button>
+      <button class="btn btn-sm btn-outline" onclick="window.print()">طباعة التقرير</button>
+      <button class="btn btn-sm btn-accent" onclick="confirmRestoreDemo()">استعادة البيانات التجريبية</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand-block">
+      <img src="./img (30).jpg" alt="شعار كرابراتا" class="brand-logo" />
+      <div>
+        <div class="brand-title">كرابراتا <span style="color:var(--brand-caramel)">|</span> KRABRATA</div>
+        <div class="brand-subtitle">ذكاء الأعمال، هندسة المنيو، والتحليل المالي المتقدم</div>
+      </div>
+    </div>
+    <nav class="main-nav">
+      <a href="index.html" class="nav-link">لوحة التحكم الرئيسية</a>
+      <a href="menu.html" class="nav-link">العمليات والكاشير (POS)</a>
+      <a href="chart.html" class="nav-link active">التحليلات وذكاء الأعمال</a>
+    </nav>
+    <div style="font-size:12px;font-weight:700;color:var(--brand-espresso)" id="clockLabel"></div>
+  </header>
+
+  <main class="container">
+    <div class="filter-bar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong>فلاتر التحليل:</strong>
+        <label style="font-size:12px">من <input type="date" id="biStartDate" /></label>
+        <label style="font-size:12px">إلى <input type="date" id="biEndDate" /></label>
+        <select id="biPreset">
+          <option value="7">آخر 7 أيام</option>
+          <option value="14">آخر 14 يوم</option>
+          <option value="30" selected>آخر 30 يوم</option>
+        </select>
+        <select id="biCategoryFilter"></select>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary)" id="biSummaryLine"></div>
+    </div>
+
+    <section class="grid-4" id="biFinancialStrip"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">1. اتجاه الإيرادات وعدد الطلبات</div><div class="card-sub">صافي المبيعات اليومي (ج.م) مقابل الطلبات المكتملة</div></div></div>
+        <div class="chart-box"><canvas id="revTrendChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">2. تحليل المصروفات التشغيلية</div><div class="card-sub">توزيع المصروفات حسب البند</div></div></div>
+        <div class="chart-box"><canvas id="expenseBreakChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">3. الربحية حسب أقسام المنيو</div><div class="card-sub">مقارنة الإيرادات بمجمل الربح لكل قسم</div></div></div>
+        <div class="chart-box"><canvas id="categoryProfitChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">4. أداء الورديات وطرق الدفع</div><div class="card-sub">مبيعات الوردية الصباحية مقابل المسائية وتوزيع الدفع</div></div></div>
+        <div class="chart-box"><canvas id="shiftChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card" id="matrix">
+      <div class="card-header">
+        <div>
+          <div class="card-title">5. مصفوفة هندسة المنيو (Menu Engineering Matrix)</div>
+          <div class="card-sub">المحور الأفقي: الشعبية (عدد الوحدات المباعة) · المحور الرأسي: ربح القطعة (ج.م)</div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="exportMatrixCSV()">تصدير CSV</button>
+      </div>
+      <div class="chart-box" style="height:330px"><canvas id="matrixChart"></canvas></div>
+      <div class="quad-grid">
+        <div class="quad-box" style="border-right:4px solid var(--status-success)">
+          <h4>★ النجوم (Stars — مبيعات عالية وربح عالٍ)</h4>
+          <p id="quadStars">حافظ على جودتها وأبرزها في المنيو ولا تبالغ في خصوماتها.</p>
+        </div>
+        <div class="quad-box" style="border-right:4px solid var(--status-warning)">
+          <h4>⚙ خيول العمل (Plowhorses — مبيعات عالية وربح أقل)</h4>
+          <p id="quadPlowhorses">راجع أوزان الوصفة أو ادمجها في كومبو مع الكرك لرفع هامش الربح.</p>
+        </div>
+        <div class="quad-box" style="border-right:4px solid var(--status-info)">
+          <h4>✦ الألغاز (Puzzles — مبيعات أقل وربح عالٍ)</h4>
+          <p id="quadPuzzles">روّج لها في الإعلانات ورشحها للعملاء عبر الكاشير لزيادة مبيعاتها.</p>
+        </div>
+        <div class="quad-box" style="border-right:4px solid var(--status-danger)">
+          <h4>▼ الأضعف (Dogs — مبيعات أقل وربح أقل)</h4>
+          <p id="quadDogs">أعد تسعيرها أو استبدلها بأصناف موسمية ذات هامش ربح أفضل.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div><div class="card-title">6. جدول أداء الأصناف وتكلفة الغذاء</div><div class="card-sub">مقارنة المبيعات والأرباح وتكلفة الوصفة لكل صنف</div></div>
+        <select id="prodSort">
+          <option value="totalProfit">ترتيب: إجمالي الربح</option>
+          <option value="qtySold">ترتيب: الأكثر مبيعاً</option>
+          <option value="foodCostPct">ترتيب: الأعلى تكلفة غذاء %</option>
+          <option value="salesDelta">ترتيب: الأصناف المتراجعة أولاً</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>الصنف</th><th>القسم</th><th>السعر</th><th>التكلفة</th><th>ربح القطعة</th><th>تكلفة الغذاء %</th><th>المباعة</th><th>الإيراد</th><th>إجمالي الربح</th><th>عن السابق</th><th>التصنيف</th></tr>
+          </thead>
+          <tbody id="prodMatrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">7. التحليل التشغيلي — ساعات الذروة</div><div class="card-sub">حجم الطلبات حسب ساعة اليوم</div></div></div>
+        <div class="chart-box"><canvas id="hourlyChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">8. تحليل خسائر الهالك</div><div class="card-sub">القيمة المالية للهالك حسب السبب</div></div></div>
+        <div class="chart-box"><canvas id="wasteChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div><div class="card-title">9. التوصيات الذكية لدعم القرار</div><div class="card-sub">محسوبة تلقائياً من الطلبات والوصفات والمخزون والهالك والمصروفات</div></div>
+      </div>
+      <div class="insights-grid" id="biInsightsGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'krabrata_bi_system_ar_v1';
+    const TODAY_ISO = '2026-12-17';
+
+    function formatEGP(v) { return Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ج.م'; }
+    function isoDate(d) { return d.toISOString().slice(0, 10); }
+    function addDays(dateStr, delta) { const d = new Date(dateStr + 'T12:00:00'); d.setDate(d.getDate() + delta); return isoDate(d); }
+
+    function loadDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { alert('لا توجد بيانات محفوظة. سيتم تحويلك للوحة التحكم لتهيئة البيانات.'); location.href = 'index.html'; return null; }
+      return JSON.parse(raw);
+    }
+    function confirmRestoreDemo() {
+      if (confirm('استعادة البيانات التجريبية؟ سيتم التحويل للوحة التحكم.')) { localStorage.removeItem(STORAGE_KEY); location.href = 'index.html'; }
+    }
+    function getRecipeCost(db, productId) {
+      const rec = db.recipes.find(r => r.productId === productId);
+      if (!rec) return 0;
+      const ingMap = Object.fromEntries(db.ingredients.map(i => [i.id, i]));
+      return rec.items.reduce((s, it) => s + it.qty * (ingMap[it.ingredientId]?.unitCost || 0), 0);
+    }
+    function filterByDate(records, field, start, end) {
+      return records.filter(r => { const d = (r[field] || '').slice(0, 10); return d >= start && d <= end; });
+    }
+    function computeFinancials(db, start, end) {
+      const orders = filterByDate(db.orders, 'createdAt', start, end);
+      const completed = orders.filter(o => o.status === 'مكتمل');
+      const grossRev = completed.reduce((s, o) => s + o.subtotal, 0);
+      const disc = completed.reduce((s, o) => s + (o.discount || 0), 0);
+      const netSales = grossRev - disc;
+      let cogs = 0; completed.forEach(o => o.items.forEach(it => { cogs += it.qty * getRecipeCost(db, it.productId); }));
+      const grossProfit = netSales - cogs;
+      const opEx = filterByDate(db.expenses, 'date', start, end).reduce((s, e) => s + e.amount, 0);
+      const netProfit = grossProfit - opEx;
+      return { completedCount: completed.length, cancelledCount: orders.filter(o => o.status === 'ملغي').length, grossRev, disc, netSales, cogs, grossProfit, opEx, netProfit, foodCostPct: netSales > 0 ? (cogs / netSales) * 100 : 0 };
+    }
+    function computeMatrix(db, start, end, prevStart, prevEnd, catFilter) {
+      const compCur = filterByDate(db.orders, 'createdAt', start, end).filter(o => o.status === 'مكتمل');
+      const compPrev = filterByDate(db.orders, 'createdAt', prevStart, prevEnd).filter(o => o.status === 'مكتمل');
+      const map = {};
+      db.products.filter(p => catFilter === 'ALL' || p.category === catFilter).forEach(p => {
+        const cost = getRecipeCost(db, p.id);
+        map[p.id] = { ...p, unitCost: cost, unitProfit: p.price - cost, foodCostPct: p.price > 0 ? (cost / p.price) * 100 : 0, qtySold: 0, prevQty: 0, revenue: 0, totalProfit: 0 };
+      });
+      compCur.forEach(o => o.items.forEach(it => { const m = map[it.productId]; if (m) { m.qtySold += it.qty; m.revenue += it.qty * it.unitPrice; m.totalProfit += it.qty * (it.unitPrice - m.unitCost); } }));
+      compPrev.forEach(o => o.items.forEach(it => { const m = map[it.productId]; if (m) m.prevQty += it.qty; }));
+      const list = Object.values(map);
+      const sold = list.filter(x => x.qtySold > 0);
+      const avgQty = sold.length ? sold.reduce((s, x) => s + x.qtySold, 0) / sold.length : 0;
+      const avgProf = sold.length ? sold.reduce((s, x) => s + x.unitProfit, 0) / sold.length : 0;
+      list.forEach(x => {
+        const hp = x.qtySold >= avgQty, hm = x.unitProfit >= avgProf;
+        x.matrix = hp && hm ? 'Star' : (hp && !hm ? 'Plowhorse' : (!hp && hm ? 'Puzzle' : 'Dog'));
+        x.matrixAr = hp && hm ? 'نجم (Star)' : (hp && !hm ? 'حصان عمل (Plowhorse)' : (!hp && hm ? 'لغز (Puzzle)' : 'ضعيف (Dog)'));
+        x.salesDelta = x.qtySold - x.prevQty;
+      });
+      return { list, avgQty, avgProf };
+    }
+
+    const charts = {};
+    function makeChart(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+    function applyPreset() {
+      const days = parseInt(document.getElementById('biPreset').value, 10) || 30;
+      document.getElementById('biEndDate').value = TODAY_ISO;
+      document.getElementById('biStartDate').value = addDays(TODAY_ISO, -(days - 1));
+      renderBI();
+    }
+
+    function renderBI() {
+      const db = loadDB(); if (!db) return;
+      const start = document.getElementById('biStartDate').value;
+      const end = document.getElementById('biEndDate').value;
+      const spanDays = Math.max(1, Math.round((new Date(end) - new Date(start)) / 86400000) + 1);
+      const prevEnd = addDays(start, -1); const prevStart = addDays(prevEnd, -(spanDays - 1));
+
+      const catSel = document.getElementById('biCategoryFilter');
+      const curCat = catSel.value || 'ALL';
+      const cats = ['ALL', ...new Set(db.products.map(p => p.category))];
+      catSel.innerHTML = cats.map(c => `<option value="${c}">${c === 'ALL' ? 'كل أقسام المنيو' : c}</option>`).join('');
+      catSel.value = curCat;
+
+      const fin = computeFinancials(db, start, end);
+      document.getElementById('biSummaryLine').textContent = `${fin.completedCount} طلب مكتمل · ${fin.cancelledCount} ملغي · ${spanDays} يوم`;
+
+      document.getElementById('biFinancialStrip').innerHTML = `
+        <div class="stat-box"><div class="lbl">صافي المبيعات</div><div class="val">${formatEGP(fin.netSales)}</div></div>
+        <div class="stat-box"><div class="lbl">مجمل الربح (المبيعات - التكلفة)</div><div class="val" style="color:var(--status-success)">${formatEGP(fin.grossProfit)}</div></div>
+        <div class="stat-box"><div class="lbl">المصروفات التشغيلية</div><div class="val" style="color:var(--status-warning)">${formatEGP(fin.opEx)}</div></div>
+        <div class="stat-box"><div class="lbl">صافي الربح</div><div class="val" style="color:${fin.netProfit >= 0 ? 'var(--status-success)' : 'var(--status-danger)'}">${formatEGP(fin.netProfit)}</div></div>
+      `;
+
+      const dayLabels = [], revData = [], ordData = [];
+      for (let i = 0; i < spanDays; i++) {
+        const d = addDays(start, i); dayLabels.push(d.slice(5));
+        const m = computeFinancials(db, d, d); revData.push(Math.round(m.netSales)); ordData.push(m.completedCount);
+      }
+      makeChart('revTrendChart', {
+        type: 'bar',
+        data: { labels: dayLabels, datasets: [{ label: 'صافي المبيعات (ج.م)', data: revData, backgroundColor: '#3A261B', borderRadius: 4, yAxisID: 'y' }, { label: 'الطلبات', data: ordData, type: 'line', borderColor: '#C86428', backgroundColor: 'transparent', tension: 0.3, yAxisID: 'y1' }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, position: 'left' }, y1: { beginAtZero: true, position: 'right', grid: { display: false } } } }
+      });
+
+      const expByCat = {}; filterByDate(db.expenses, 'date', start, end).forEach(e => { expByCat[e.category] = (expByCat[e.category] || 0) + e.amount; });
+      makeChart('expenseBreakChart', {
+        type: 'doughnut',
+        data: { labels: Object.keys(expByCat), datasets: [{ data: Object.values(expByCat), backgroundColor: ['#3A261B','#A68358','#C86428','#2D6A4F','#2C5E8A','#B86E14','#8E7B6E','#D9A05B'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'left', labels: { boxWidth: 11, font: { family: 'Cairo' } } } } }
+      });
+
+      const { list: matrixList, avgQty, avgProf } = computeMatrix(db, start, end, prevStart, prevEnd, curCat);
+      const catStats = {};
+      matrixList.forEach(p => { if (!catStats[p.category]) catStats[p.category] = { rev: 0, prof: 0 }; catStats[p.category].rev += p.revenue; catStats[p.category].prof += p.totalProfit; });
+      makeChart('categoryProfitChart', {
+        type: 'bar',
+        data: { labels: Object.keys(catStats), datasets: [{ label: 'الإيرادات (ج.م)', data: Object.values(catStats).map(x => Math.round(x.rev)), backgroundColor: '#A68358', borderRadius: 4 }, { label: 'مجمل الربح (ج.م)', data: Object.values(catStats).map(x => Math.round(x.prof)), backgroundColor: '#2D6A4F', borderRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+
+      const compOrders = filterByDate(db.orders, 'createdAt', start, end).filter(o => o.status === 'مكتمل');
+      const mRev = compOrders.filter(o => parseInt(o.createdAt.slice(11, 13), 10) < 16).reduce((s, o) => s + o.total, 0);
+      const eRev = compOrders.filter(o => parseInt(o.createdAt.slice(11, 13), 10) >= 16).reduce((s, o) => s + o.total, 0);
+      const payStats = { 'كاش': 0, 'بطاقة بنكية': 0, 'إنستاباي / محفظة': 0 };
+      compOrders.forEach(o => { payStats[o.paymentMethod] = (payStats[o.paymentMethod] || 0) + o.total; });
+      makeChart('shiftChart', {
+        type: 'bar',
+        data: { labels: ['الوردية الصباحية', 'الوردية المسائية', 'كاش', 'بطاقة بنكية', 'إنستاباي'], datasets: [{ label: 'المبيعات (ج.م)', data: [mRev, eRev, payStats['كاش'], payStats['بطاقة بنكية'], payStats['إنستاباي / محفظة']], backgroundColor: ['#A68358','#3A261B','#2D6A4F','#2C5E8A','#C86428'], borderRadius: 5 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      const colorMap = { Star: '#2D6A4F', Plowhorse: '#B86E14', Puzzle: '#2C5E8A', Dog: '#B5382A' };
+      const labelMap = { Star: 'نجوم (Stars)', Plowhorse: 'خيول عمل (Plowhorses)', Puzzle: 'ألغاز (Puzzles)', Dog: 'ضعيف (Dogs)' };
+      makeChart('matrixChart', {
+        type: 'scatter',
+        data: {
+          datasets: ['Star', 'Plowhorse', 'Puzzle', 'Dog'].map(q => ({
+            label: labelMap[q],
+            data: matrixList.filter(p => p.matrix === q).map(p => ({ x: p.qtySold, y: Number(p.unitProfit.toFixed(1)), name: p.name })),
+            backgroundColor: colorMap[q], pointRadius: 7, pointHoverRadius: 9
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { tooltip: { callbacks: { label: ctx => `${ctx.raw.name}: ${ctx.raw.x} قطعة، ربح ${ctx.raw.y} ج.م/قطعة` } } },
+          scales: {
+            x: { title: { display: true, text: `الكمية المباعة (المتوسط: ${avgQty.toFixed(1)})` }, beginAtZero: true },
+            y: { title: { display: true, text: `ربح القطعة ج.م (المتوسط: ${avgProf.toFixed(1)})` }, beginAtZero: true }
+          }
+        }
+      });
+
+      const namesOf = q => matrixList.filter(p => p.matrix === q).slice(0, 4).map(p => p.name).join('، ') || 'لا يوجد';
+      document.getElementById('quadStars').innerHTML = `<strong>الأصناف:</strong> ${namesOf('Star')}<br>حافظ على جودتها وأبرزها في المنيو.`;
+      document.getElementById('quadPlowhorses').innerHTML = `<strong>الأصناف:</strong> ${namesOf('Plowhorse')}<br>طلب مرتفع وهامش أضيق — راجع أوزان الوصفة أو ادمجها في كومبو.`;
+      document.getElementById('quadPuzzles').innerHTML = `<strong>الأصناف:</strong> ${namesOf('Puzzle')}<br>ربحية ممتازة — سوّق لها في العروض والسوشيال ميديا.`;
+      document.getElementById('quadDogs').innerHTML = `<strong>الأصناف:</strong> ${namesOf('Dog')}<br>أداء منخفض — أعد تسعيرها أو استبدلها.`;
+
+      const sortKey = document.getElementById('prodSort').value;
+      const sorted = [...matrixList].sort((a, b) => sortKey === 'salesDelta' ? a.salesDelta - b.salesDelta : b[sortKey] - a[sortKey]);
+      document.getElementById('prodMatrixBody').innerHTML = sorted.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong></td><td>${p.category}</td><td>${p.price} ج.م</td><td>${p.unitCost.toFixed(1)} ج.م</td><td>${p.unitProfit.toFixed(1)} ج.م</td>
+          <td style="font-weight:700;color:${p.foodCostPct > 35 ? 'var(--status-danger)' : 'var(--status-success)'}">${p.foodCostPct.toFixed(1)}%</td>
+          <td><strong>${p.qtySold}</strong></td><td>${formatEGP(p.revenue)}</td><td><strong>${formatEGP(p.totalProfit)}</strong></td>
+          <td style="color:${p.salesDelta >= 0 ? 'var(--status-success)' : 'var(--status-danger)'}">${p.salesDelta >= 0 ? '+' : ''}${p.salesDelta}</td>
+          <td><span class="badge badge-${p.matrix}">${p.matrixAr}</span></td>
+        </tr>
+      `).join('');
+
+      const hours = Array.from({ length: 16 }, (_, i) => i + 8);
+      const hrCounts = hours.map(h => compOrders.filter(o => parseInt(o.createdAt.slice(11, 13), 10) === h).length);
+      makeChart('hourlyChart', {
+        type: 'line',
+        data: { labels: hours.map(h => `${h}:00`), datasets: [{ label: 'عدد الطلبات / ساعة', data: hrCounts, borderColor: '#3A261B', backgroundColor: 'rgba(166,131,88,0.2)', fill: true, tension: 0.35 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+
+      const ingMap = Object.fromEntries(db.ingredients.map(i => [i.id, i]));
+      const wasteReasonMap = {};
+      filterByDate(db.waste, 'date', start, end).forEach(w => { const loss = w.qty * (ingMap[w.ingredientId]?.unitCost ?? w.unitCost); wasteReasonMap[w.reason] = (wasteReasonMap[w.reason] || 0) + loss; });
+      makeChart('wasteChart', {
+        type: 'bar',
+        data: { labels: Object.keys(wasteReasonMap), datasets: [{ label: 'خسارة الهالك (ج.م)', data: Object.values(wasteReasonMap).map(v => Math.round(v)), backgroundColor: '#B5382A', borderRadius: 5 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+
+      const insights = [];
+      const prevFin = computeFinancials(db, prevStart, prevEnd);
+      if (prevFin.netSales > 0) {
+        const fcDiff = fin.foodCostPct - prevFin.foodCostPct;
+        insights.push({ severity: fcDiff > 2 ? 'Critical' : (fcDiff > 0 ? 'Warning' : 'Opportunity'), sevAr: fcDiff > 2 ? 'حرج' : (fcDiff > 0 ? 'تحذير' : 'فرصة'), category: 'المالية', title: `نسبة تكلفة الغذاء ${fin.foodCostPct.toFixed(1)}% (${fcDiff >= 0 ? '+' : ''}${fcDiff.toFixed(1)} نقطة عن السابق)`, text: `التكلفة ${formatEGP(fin.cogs)} من صافي مبيعات ${formatEGP(fin.netSales)}.`, action: fcDiff > 0 ? 'راجع كميات خيول العمل.' : 'مؤشر تكلفة غذاء صحي.' });
+      }
+      const lowStock = db.ingredients.filter(i => i.stock <= i.minStock);
+      if (lowStock.length) insights.push({ severity: 'Critical', sevAr: 'حرج', category: 'المخزون', title: `${lowStock.length} خامات تحت الحد الأدنى للمخزون`, text: lowStock.map(i => `${i.name} (${i.stock}/${i.minStock})`).join('، '), action: 'اطلب توريداً فورياً من المورد.' });
+      const topPuzzle = matrixList.filter(p => p.matrix === 'Puzzle').sort((a, b) => b.unitProfit - a.unitProfit)[0];
+      if (topPuzzle) insights.push({ severity: 'Opportunity', sevAr: 'فرصة', category: 'هندسة المنيو', title: `سوّق لصنف "${topPuzzle.name}" (${formatEGP(topPuzzle.unitProfit)} ربح/قطعة)`, text: `مبيعاته ${topPuzzle.qtySold} فقط رغم أن تكلفة غذائه ${topPuzzle.foodCostPct.toFixed(0)}%.`, action: 'أضفه في عروض الكومبو وترشيحات الكاشير.' });
+      const peakIdx = hrCounts.indexOf(Math.max(...hrCounts));
+      insights.push({ severity: 'Opportunity', sevAr: 'فرصة', category: 'التشغيل', title: `ساعة الذروة: ${hours[peakIdx]}:00 (${hrCounts[peakIdx]} طلب)`, text: `الوردية المسائية تحقق ${fin.netSales > 0 ? ((eRev / fin.netSales) * 100).toFixed(0) : 0}% من إجمالي المبيعات.`, action: 'زد جاهزية الجريل والباريستا من 7 إلى 11 مساءً.' });
+
+      document.getElementById('biInsightsGrid').innerHTML = insights.map(ins => `
+        <div class="insight-card ${ins.severity}">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px;font-weight:700"><span>${ins.category}</span><span class="badge badge-${ins.severity}">${ins.sevAr}</span></div>
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">${ins.title}</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">${ins.text}</div>
+          <div style="font-size:12px;font-weight:700">← ${ins.action}</div>
+        </div>
+      `).join('');
+    }
+
+    function exportMatrixCSV() {
+      const db = loadDB(); const start = document.getElementById('biStartDate').value; const end = document.getElementById('biEndDate').value;
+      const { list } = computeMatrix(db, start, end, addDays(start, -30), addDays(start, -1), 'ALL');
+      const rows = [['الصنف','القسم','السعر','التكلفة','ربح القطعة','تكلفة الغذاء %','المباعة','الإيراد','إجمالي الربح','التصنيف'], ...list.map(p => [p.name, p.category, p.price, p.unitCost.toFixed(2), p.unitProfit.toFixed(2), p.foodCostPct.toFixed(1)+'%', p.qtySold, p.revenue, p.totalProfit.toFixed(2), p.matrixAr])];
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `krabrata-matrix-ar-${start}.csv`; a.click();
+    }
+
+    document.getElementById('biPreset').addEventListener('change', applyPreset);
+    ['biStartDate','biEndDate','biCategoryFilter','prodSort'].forEach(id => document.getElementById(id).addEventListener('change', renderBI));
+    document.getElementById('clockLabel').textContent = new Date().toLocaleDateString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric' });
+    applyPreset();
+  </script>
+</body>
+</html>

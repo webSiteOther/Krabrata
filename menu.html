@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كرابراتا (KRABRATA) — العمليات والكاشير والمخزون</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #EFE5D6; --bg-surface: #FAF6F0; --bg-card: #FFFFFF; --bg-gold-soft: #EFE3D0;
+      --brand-espresso: #3A261B; --brand-caramel: #A68358; --brand-saffron: #C86428;
+      --text-primary: #2B1B12; --text-secondary: #6B574A; --text-muted: #8E7B6E; --border-color: #DFD2C0;
+      --status-success: #2D6A4F; --status-success-bg: #E6F2EC;
+      --status-warning: #B86E14; --status-warning-bg: #FDF3E3;
+      --status-danger: #B5382A; --status-danger-bg: #FBEAE8;
+      --status-info: #2C5E8A; --status-info-bg: #E9F1F8;
+      --shadow-sm: 0 1px 3px rgba(58, 38, 27, 0.06); --shadow-md: 0 6px 18px rgba(58, 38, 27, 0.12);
+      --radius-md: 10px; --radius-lg: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Cairo', system-ui, sans-serif; background: var(--bg-canvas); color: var(--text-primary); line-height: 1.55; min-height: 100vh; overflow-x: hidden; }
+    .demo-banner { background: var(--brand-espresso); color: #F7EFE4; padding: 6px 20px; font-size: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .demo-banner strong { color: #F4B97A; }
+    .topbar { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow-sm); }
+    .brand-block { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--brand-caramel); }
+    .brand-title { font-size: 18px; font-weight: 800; color: var(--brand-espresso); }
+    .brand-subtitle { font-size: 12px; color: var(--text-secondary); }
+    .main-nav { display: flex; gap: 6px; background: var(--bg-canvas); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-color); flex-wrap: wrap; max-width: 100%; }
+    .nav-link { text-decoration: none; color: var(--text-secondary); font-size: 13px; font-weight: 700; padding: 7px 14px; border-radius: 7px; white-space: nowrap; }
+    .nav-link:hover { color: var(--brand-espresso); background: rgba(166, 131, 88, 0.14); }
+    .nav-link.active { background: var(--brand-espresso); color: #FFF; }
+    .container { max-width: 1440px; margin: 0 auto; padding: 18px 24px 48px; }
+    .ops-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; background: var(--bg-surface); padding: 8px; border-radius: var(--radius-md); border: 1px solid var(--border-color); }
+    .ops-tab { border: 1px solid transparent; background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 8px; cursor: pointer; font-family: inherit; transition: all 0.15s ease; }
+    .ops-tab:hover { background: var(--bg-gold-soft); color: var(--brand-espresso); }
+    .ops-tab.active { background: var(--brand-espresso); color: #FFF; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; font-family: inherit; transition: all 0.15s; }
+    .btn-primary { background: var(--brand-espresso); color: #FFF; }
+    .btn-accent { background: var(--brand-saffron); color: #FFF; }
+    .btn-success { background: var(--status-success); color: #FFF; }
+    .btn-danger { background: var(--status-danger); color: #FFF; }
+    .btn-outline { background: var(--bg-card); color: var(--brand-espresso); border-color: var(--border-color); }
+    .btn-outline:hover { background: var(--bg-gold-soft); }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+    input, select, textarea { font-family: inherit; padding: 7px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: #FFF; color: var(--text-primary); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .form-field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+    .form-field input, .form-field select { width: 100%; }
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-sm); margin-bottom: 18px; min-width: 0; max-width: 100%; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .card-title { font-size: 16px; font-weight: 800; color: var(--brand-espresso); }
+    .pos-layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .pos-layout > * { min-width: 0; }
+    .pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; max-height: 520px; overflow-y: auto; padding-left: 4px; }
+    .pos-item { border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-surface); padding: 10px; cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; gap: 5px; }
+    .pos-item:hover { border-color: var(--brand-caramel); background: #FFF; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .pos-item img { width: 100%; height: 86px; object-fit: cover; border-radius: 7px; }
+    .pos-item-name { font-size: 12.5px; font-weight: 700; color: var(--brand-espresso); line-height: 1.3; }
+    .pos-item-price { font-size: 13px; font-weight: 800; color: var(--brand-saffron); margin-top: auto; }
+    .cart-items { max-height: 240px; overflow-y: auto; margin-bottom: 12px; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
+    .cart-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #F1EAE0; font-size: 12.5px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 4px; }
+    .qty-btn { width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); font-weight: 700; cursor: pointer; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: right; padding: 9px 10px; font-size: 11.5px; font-weight: 700; color: var(--text-secondary); border-bottom: 2px solid var(--border-color); background: var(--bg-surface); white-space: nowrap; }
+    td { padding: 9px 10px; border-bottom: 1px solid #EFE7DC; vertical-align: middle; text-align: right; }
+    tr:hover td { background: #FCF9F4; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-success { background: var(--status-success-bg); color: var(--status-success); }
+    .badge-warning { background: var(--status-warning-bg); color: var(--status-warning); }
+    .badge-danger { background: var(--status-danger-bg); color: var(--status-danger); }
+    .badge-info { background: var(--status-info-bg); color: var(--status-info); }
+    .badge-neutral { background: var(--bg-gold-soft); color: var(--brand-espresso); }
+    .summary-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-box { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; }
+    .stat-box .lbl { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); }
+    .stat-box .val { font-size: 20px; font-weight: 800; color: var(--brand-espresso); margin-top: 2px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(43, 27, 18, 0.52); z-index: 100; place-items: center; padding: 16px; }
+    .modal-backdrop.open { display: grid; }
+    .modal { background: var(--bg-card); border-radius: var(--radius-lg); width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; padding: 20px 22px; box-shadow: var(--shadow-md); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); }
+    .toast { position: fixed; bottom: 20px; left: 20px; background: var(--brand-espresso); color: #FFF; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-md); z-index: 120; display: none; }
+    .toast.show { display: block; }
+    @media (max-width: 1024px) { .pos-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .topbar { padding: 10px 14px; } .container { padding: 12px; } }
+    @media print { .demo-banner, .ops-tabs, .main-nav, .btn { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    <div><strong>بيانات تجريبية — للعرض التوضيحي فقط</strong> · جميع تعديلات الكاشير والوصفات والمخزون والهالك والمصروفات والورديات تُحفظ تلقائياً في المتصفح.</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sm btn-outline" onclick="window.print()">طباعة الصفحة</button>
+      <button class="btn btn-sm btn-accent" onclick="confirmRestoreDemo()">استعادة البيانات التجريبية</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand-block">
+      <img src="./img (30).jpg" alt="شعار كرابراتا" class="brand-logo" />
+      <div>
+        <div class="brand-title">كرابراتا <span style="color:var(--brand-caramel)">|</span> KRABRATA</div>
+        <div class="brand-subtitle">العمليات، نقطة البيع (POS)، تكلفة الوصفات، والمخزون</div>
+      </div>
+    </div>
+    <nav class="main-nav">
+      <a href="index.html" class="nav-link">لوحة التحكم الرئيسية</a>
+      <a href="menu.html" class="nav-link active">العمليات والكاشير (POS)</a>
+      <a href="chart.html" class="nav-link">التحليلات وذكاء الأعمال</a>
+    </nav>
+    <div style="font-size:12px;font-weight:700;color:var(--brand-espresso)" id="clockLabel"></div>
+  </header>
+
+  <main class="container">
+    <div class="ops-tabs" role="tablist">
+      <button class="ops-tab active" data-tab="pos">1. الكاشير والطلبات</button>
+      <button class="ops-tab" data-tab="menu-mgr">2. إدارة المنيو</button>
+      <button class="ops-tab" data-tab="recipes">3. الوصفات وتكلفة الغذاء</button>
+      <button class="ops-tab" data-tab="inventory">4. المخزون وحركة الأصناف</button>
+      <button class="ops-tab" data-tab="suppliers">5. الموردون والمشتريات</button>
+      <button class="ops-tab" data-tab="waste">6. إدارة الهالك</button>
+      <button class="ops-tab" data-tab="shifts">7. الموظفون والورديات</button>
+      <button class="ops-tab" data-tab="expenses">8. المصروفات</button>
+    </div>
+
+    <!-- 1. الكاشير والطلبات -->
+    <section id="tab-pos" class="tab-panel active">
+      <div class="pos-layout">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-header">
+            <div class="card-title">نقطة البيع — كرابراتا</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" id="posSearch" placeholder="ابحث عن صنف..." style="width:160px" />
+              <select id="posCategory"></select>
+            </div>
+          </div>
+          <div class="pos-grid" id="posMenuGrid"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0">
+          <div class="card-header">
+            <div class="card-title">فاتورة الطلب الحالي</div>
+            <button class="btn btn-sm btn-outline" onclick="clearCart()">تفريغ</button>
+          </div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="form-field">
+              <label>نوع الطلب</label>
+              <select id="cartOrderType" onchange="toggleTableField()">
+                <option value="صالة">صالة</option>
+                <option value="تيك أواي">تيك أواي</option>
+                <option value="دليفري">دليفري</option>
+              </select>
+            </div>
+            <div class="form-field" id="cartTableWrap">
+              <label>رقم الطاولة</label>
+              <input type="text" id="cartTableNo" value="طاولة 1" />
+            </div>
+            <div class="form-field">
+              <label>طريقة الدفع</label>
+              <select id="cartPayment">
+                <option value="كاش">كاش</option>
+                <option value="بطاقة بنكية">بطاقة بنكية</option>
+                <option value="إنستاباي / محفظة">إنستاباي / محفظة</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>الخصم (ج.م)</label>
+              <input type="number" id="cartDiscount" min="0" value="0" oninput="renderCart()" />
+            </div>
+          </div>
+          <div class="cart-items" id="cartItemsList"></div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:13px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;"><span>المجموع الفرعي</span><strong id="cartSubtotal">0 ج.م</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>الخصم</span><span id="cartDiscountDisp">0 ج.م</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:16px;color:var(--brand-espresso);border-top:1px solid var(--border-color);padding-top:6px;">
+              <strong>الإجمالي المطلوب</strong><strong id="cartTotal">0 ج.م</strong>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn btn-outline" onclick="submitPOSOrder('جديد')">إرسال للمطبخ (جديد)</button>
+            <button class="btn btn-success" onclick="submitPOSOrder('مكتمل')">إتمام والدفع</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">سجل وطابور الطلبات</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="orderSearch" placeholder="بحث برقم الطلب أو الصنف..." />
+            <select id="orderStatusFilter">
+              <option value="ALL">كل الحالات</option>
+              <option value="جديد">جديد</option>
+              <option value="قيد التحضير">قيد التحضير</option>
+              <option value="جاهز">جاهز</option>
+              <option value="مكتمل">مكتمل</option>
+              <option value="ملغي">ملغي</option>
+            </select>
+            <select id="orderTypeFilter">
+              <option value="ALL">كل الأنواع</option>
+              <option value="صالة">صالة</option>
+              <option value="تيك أواي">تيك أواي</option>
+              <option value="دليفري">دليفري</option>
+            </select>
+            <button class="btn btn-sm btn-outline" onclick="exportOrdersCSV()">تصدير CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>رقم الطلب</th><th>التاريخ والوقت</th><th>النوع</th><th>الأصناف</th><th>الخصم</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. إدارة المنيو -->
+    <section id="tab-menu-mgr" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">قائمة الطعام والأسعار</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="menuSearch" placeholder="ابحث عن صنف..." />
+            <select id="menuCatFilter"></select>
+            <button class="btn btn-primary" onclick="openProductModal()">+ إضافة صنف جديد</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>الصنف</th><th>القسم</th><th>سعر البيع</th><th>مصدر السعر</th><th>تكلفة الوصفة</th><th>مجمل الربح</th><th>نسبة التكلفة %</th><th>الحالة</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody id="menuMgrBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. الوصفات وتكلفة الغذاء -->
+    <section id="tab-recipes" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">إدارة الوصفات وحساب تكلفة الصنف</div>
+          <select id="recipeProductSelect" style="min-width:260px"></select>
+        </div>
+        <div class="summary-strip" id="recipeSummaryStrip"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>المكون / الخامة</th><th>الكمية المستخدمة</th><th>الوحدة</th><th>تكلفة الوحدة (ج.م)</th><th>التكلفة الإجمالية</th><th>إجراء</th></tr></thead>
+            <tbody id="recipeIngredientsBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:var(--bg-surface);padding:12px;border-radius:10px;border:1px solid var(--border-color);">
+          <div class="form-field" style="margin:0;min-width:220px"><label>إضافة مكون للوصفة</label><select id="recipeAddIngSelect"></select></div>
+          <div class="form-field" style="margin:0;width:130px"><label>الكمية</label><input type="number" id="recipeAddQty" step="0.05" min="0.05" value="1" /></div>
+          <button class="btn btn-primary" onclick="addIngredientToRecipe()">+ إضافة / تحديث المكون</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. المخزون وحركة الأصناف -->
+    <section id="tab-inventory" class="tab-panel">
+      <div class="summary-strip" id="invSummaryStrip"></div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">أرصدة المخزون وتقييم الخامات</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="invSearch" placeholder="ابحث عن خامة..." />
+            <select id="invFilter">
+              <option value="ALL">كل الخامات</option>
+              <option value="LOW">نقص مخزون فقط</option>
+              <option value="EXP">قرب انتهاء الصلاحية (&le;5 أيام)</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="exportInventoryCSV()">تصدير CSV</button>
+            <button class="btn btn-primary" onclick="openIngredientModal()">+ إضافة خامة</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الخامة</th><th>التصنيف</th><th>الرصيد الحالي</th><th>الحد الأدنى</th><th>تكلفة الوحدة</th><th>القيمة (ج.م)</th><th>تاريخ الانتهاء</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">سجل حركة المخزون</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>التاريخ</th><th>الخامة</th><th>نوع الحركة</th><th>التغيير في الكمية</th><th>المرجع</th><th>ملاحظات</th></tr></thead>
+            <tbody id="movementsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. الموردون والمشتريات -->
+    <section id="tab-suppliers" class="tab-panel">
+      <div class="card">
+        <div class="card-header"><div class="card-title">تسجيل فاتورة شراء من مورد (توريد للمخزن)</div></div>
+        <div class="form-grid">
+          <div class="form-field"><label>المورد</label><select id="purSupplier"></select></div>
+          <div class="form-field"><label>الخامة</label><select id="purIngredient"></select></div>
+          <div class="form-field"><label>الكمية</label><input type="number" id="purQty" min="1" value="100" /></div>
+          <div class="form-field"><label>تكلفة الوحدة (ج.م)</label><input type="number" id="purUnitCost" step="0.01" min="0.01" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="recordPurchase()">تسجيل الشراء وتحديث الرصيد</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">دليل الموردين</div>
+          <button class="btn btn-sm btn-primary" onclick="openSupplierModal()">+ إضافة مورد</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الكود</th><th>اسم المورد</th><th>التخصص</th><th>التواصل</th><th>مدة التوريد</th><th>إجمالي المشتريات</th></tr></thead>
+            <tbody id="suppliersBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">سجل المشتريات</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>المورد</th><th>الخامة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>
+            <tbody id="purchasesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. إدارة الهالك -->
+    <section id="tab-waste" class="tab-panel">
+      <div class="summary-strip" id="wasteSummaryStrip"></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">تسجيل هالك / فاقد غذائي</div></div>
+        <div class="form-grid">
+          <div class="form-field"><label>الخامة التالفة</label><select id="wasteIng"></select></div>
+          <div class="form-field"><label>الكمية المهدرة</label><input type="number" id="wasteQty" min="0.1" step="0.1" value="1" /></div>
+          <div class="form-field">
+            <label>سبب الهالك</label>
+            <select id="wasteReason">
+              <option>مكونات منتهية الصلاحية</option>
+              <option>أخطاء تحضير</option>
+              <option>إفراط في الإنتاج</option>
+              <option>مرتجعات عملاء</option>
+              <option>مشاكل تخزين</option>
+            </select>
+          </div>
+          <div class="form-field"><label>الوردية المسؤولة</label><select id="wasteShift"><option>الوردية الصباحية</option><option>الوردية المسائية</option></select></div>
+          <div class="form-field"><label>ملاحظات</label><input type="text" id="wasteNotes" placeholder="تفاصيل إضافية" /></div>
+        </div>
+        <button class="btn btn-danger" onclick="recordWaste()">تسجيل الهالك وخصم من المخزون</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">سجل الهالك المسجل</div>
+          <button class="btn btn-sm btn-outline" onclick="exportWasteCSV()">تصدير CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الكود</th><th>التاريخ</th><th>الخامة</th><th>الكمية</th><th>الخسارة (ج.م)</th><th>السبب</th><th>الوردية</th><th>ملاحظات</th><th>إجراء</th></tr></thead>
+            <tbody id="wasteBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. الموظفون والورديات -->
+    <section id="tab-shifts" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">إقفال الورديات ومطابقة النقدية (Cash Reconciliation)</div>
+          <button class="btn btn-sm btn-primary" onclick="openNewShift()">+ فتح وردية جديدة</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>كود الوردية</th><th>التاريخ</th><th>الوردية</th><th>الكاشير</th><th>الطلبات</th><th>مبيعات الكاش</th><th>بطاقة/إنستاباي</th><th>النقدية المتوقعة</th><th>النقدية الفعلية</th><th>الفرق (العجز/الزيادة)</th><th>الحالة / إجراء</th></tr>
+            </thead>
+            <tbody id="shiftsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">سجل الموظفين</div>
+          <button class="btn btn-sm btn-primary" onclick="openEmployeeModal()">+ إضافة موظف</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الكود</th><th>الاسم</th><th>الوظيفة</th><th>الوردية المفضلة</th><th>أجر الساعة</th><th>الهاتف</th><th>إجراء</th></tr></thead>
+            <tbody id="employeesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. المصروفات -->
+    <section id="tab-expenses" class="tab-panel">
+      <div class="card">
+        <div class="card-header"><div class="card-title">تسجيل مصروف تشغيلي</div></div>
+        <div class="form-grid">
+          <div class="form-field"><label>التاريخ</label><input type="date" id="expDate" value="2026-12-17" /></div>
+          <div class="form-field">
+            <label>البند</label>
+            <select id="expCat">
+              <option>إيجار</option><option>مرافق وكهرباء</option><option>رواتب وأجور</option>
+              <option>تسويق وإعلانات</option><option>تغليف ومستلزمات</option><option>توصيل ووقود</option><option>صيانة</option><option>نظافة وتعقيم</option>
+            </select>
+          </div>
+          <div class="form-field"><label>الوصف</label><input type="text" id="expDesc" placeholder="مثال: تعبئة أسطوانات غاز" /></div>
+          <div class="form-field"><label>المبلغ (ج.م)</label><input type="number" id="expAmount" min="1" value="500" /></div>
+          <div class="form-field"><label>الدفع</label><select id="expPay"><option>كاش</option><option>بطاقة بنكية</option></select></div>
+        </div>
+        <button class="btn btn-primary" onclick="recordExpense()">+ إضافة المصروف</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">دفتر المصروفات</div>
+          <button class="btn btn-sm btn-outline" onclick="exportExpensesCSV()">تصدير CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الكود</th><th>التاريخ</th><th>البند</th><th>الوصف</th><th>طريقة الدفع</th><th>المبلغ (ج.م)</th><th>إجراء</th></tr></thead>
+            <tbody id="expensesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">نافذة</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'krabrata_bi_system_ar_v1';
+    const TODAY_ISO = '2026-12-17';
+
+    function formatEGP(v) { return Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ج.م'; }
+    function isoDate(d) { return d.toISOString().slice(0, 10); }
+    function addDays(dateStr, delta) { const d = new Date(dateStr + 'T12:00:00'); d.setDate(d.getDate() + delta); return isoDate(d); }
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+
+    function createDemoDataset() {
+      const suppliers = [
+        { id: 'SUP-1', name: 'شركة النيل للألبان والأجبان', contact: '01002341122', category: 'ألبان وأجبان', leadDays: 1 },
+        { id: 'SUP-2', name: 'مزارع بني سويف للدواجن واللحوم', contact: '01224567890', category: 'بروتين ولحوم', leadDays: 1 },
+        { id: 'SUP-3', name: 'تجارة القاهرة للتوابل والشاي', contact: '01118889900', category: 'شاي وتوابل', leadDays: 2 },
+        { id: 'SUP-4', name: 'مخابز الدلتا للعجين', contact: '01098765432', category: 'مخبوزات', leadDays: 1 },
+        { id: 'SUP-5', name: 'جورميه للصوصات والشوكولاتة', contact: '01551234567', category: 'صوصات وحلويات', leadDays: 3 },
+        { id: 'SUP-6', name: 'إيكو باك مصر للتغليف', contact: '01015556677', category: 'تغليف', leadDays: 2 }
+      ];
+      const ingredients = [
+        { id: 'ING-01', name: 'كرات عجينة البراتا (110 جم)', unit: 'قطعة', stock: 260, minStock: 100, unitCost: 5.5, expiryDate: '2026-12-24', supplierId: 'SUP-4', category: 'مخبوزات' },
+        { id: 'ING-02', name: 'شرائح توست محمص', unit: 'شريحة', stock: 180, minStock: 60, unitCost: 2.5, expiryDate: '2026-12-21', supplierId: 'SUP-4', category: 'مخبوزات' },
+        { id: 'ING-03', name: 'خلطة شاي أسود قوي', unit: 'جم', stock: 3400, minStock: 1000, unitCost: 0.45, expiryDate: '2027-06-01', supplierId: 'SUP-3', category: 'مشروبات' },
+        { id: 'ING-04', name: 'حليب أبو قوس المبخر', unit: 'مل', stock: 18000, minStock: 8000, unitCost: 0.12, expiryDate: '2027-02-15', supplierId: 'SUP-1', category: 'ألبان' },
+        { id: 'ING-05', name: 'خيوط زعفران فاخر', unit: 'جم', stock: 24, minStock: 15, unitCost: 65.0, expiryDate: '2027-05-01', supplierId: 'SUP-3', category: 'توابل' },
+        { id: 'ING-06', name: 'بهارات كرك (هيل ومسمار وقرفة)', unit: 'جم', stock: 950, minStock: 400, unitCost: 1.2, expiryDate: '2027-04-10', supplierId: 'SUP-3', category: 'توابل' },
+        { id: 'ING-07', name: 'قطع دجاج زنجر مقرمش', unit: 'جم', stock: 4200, minStock: 5000, unitCost: 0.28, expiryDate: '2026-12-20', supplierId: 'SUP-2', category: 'بروتين' },
+        { id: 'ING-08', name: 'دجاج تندوري متبل', unit: 'جم', stock: 5800, minStock: 2500, unitCost: 0.27, expiryDate: '2026-12-21', supplierId: 'SUP-2', category: 'بروتين' },
+        { id: 'ING-09', name: 'شرائح دجاج مشوي', unit: 'جم', stock: 6100, minStock: 2500, unitCost: 0.26, expiryDate: '2026-12-22', supplierId: 'SUP-2', category: 'بروتين' },
+        { id: 'ING-10', name: 'لحم مفروم كيما بالبازلاء', unit: 'جم', stock: 3900, minStock: 2000, unitCost: 0.42, expiryDate: '2026-12-19', supplierId: 'SUP-2', category: 'بروتين' },
+        { id: 'ING-11', name: 'سجق شرقي بلدي', unit: 'جم', stock: 4400, minStock: 2000, unitCost: 0.34, expiryDate: '2026-12-23', supplierId: 'SUP-2', category: 'بروتين' },
+        { id: 'ING-12', name: 'شرائح تركي مدخن', unit: 'جم', stock: 2600, minStock: 1200, unitCost: 0.38, expiryDate: '2026-12-25', supplierId: 'SUP-2', category: 'بروتين' },
+        { id: 'ING-13', name: 'شرائح روز بيف', unit: 'جم', stock: 1900, minStock: 1000, unitCost: 0.44, expiryDate: '2026-12-24', supplierId: 'SUP-2', category: 'بروتين' },
+        { id: 'ING-14', name: 'برجر لحم بقري (100 جم)', unit: 'قطعة', stock: 42, minStock: 25, unitCost: 26.0, expiryDate: '2026-12-23', supplierId: 'SUP-2', category: 'بروتين' },
+        { id: 'ING-15', name: 'صوص جبن شيدر', unit: 'مل', stock: 4500, minStock: 2000, unitCost: 0.14, expiryDate: '2026-12-28', supplierId: 'SUP-1', category: 'ألبان' },
+        { id: 'ING-16', name: 'شرائح جبن شيدر', unit: 'شريحة', stock: 110, minStock: 80, unitCost: 5.5, expiryDate: '2026-12-29', supplierId: 'SUP-1', category: 'ألبان' },
+        { id: 'ING-17', name: 'مكعبات جبن كيري', unit: 'قطعة', stock: 68, minStock: 80, unitCost: 6.5, expiryDate: '2026-12-27', supplierId: 'SUP-1', category: 'ألبان' },
+        { id: 'ING-18', name: 'موتزاريلا وميكس جبن', unit: 'جم', stock: 5400, minStock: 2000, unitCost: 0.24, expiryDate: '2026-12-26', supplierId: 'SUP-1', category: 'ألبان' },
+        { id: 'ING-19', name: 'جبن حلوم', unit: 'جم', stock: 2200, minStock: 1000, unitCost: 0.36, expiryDate: '2026-12-20', supplierId: 'SUP-1', category: 'ألبان' },
+        { id: 'ING-20', name: 'لبنة كريمي', unit: 'جم', stock: 4600, minStock: 1500, unitCost: 0.18, expiryDate: '2026-12-22', supplierId: 'SUP-1', category: 'ألبان' },
+        { id: 'ING-21', name: 'بيض طازج', unit: 'بيضة', stock: 140, minStock: 60, unitCost: 5.5, expiryDate: '2026-12-28', supplierId: 'SUP-1', category: 'ألبان' },
+        { id: 'ING-22', name: 'بسطرمة بلدي', unit: 'جم', stock: 1100, minStock: 800, unitCost: 0.48, expiryDate: '2026-12-25', supplierId: 'SUP-2', category: 'بروتين' },
+        { id: 'ING-23', name: 'شيبسي عمان', unit: 'كيس', stock: 52, minStock: 30, unitCost: 12.0, expiryDate: '2027-03-01', supplierId: 'SUP-5', category: 'جاف' },
+        { id: 'ING-24', name: 'نوتيلا شوكولاتة بالبندق', unit: 'جم', stock: 3100, minStock: 1200, unitCost: 0.32, expiryDate: '2027-04-01', supplierId: 'SUP-5', category: 'حلويات' },
+        { id: 'ING-25', name: 'وايت تشوكلت وصوصات توت', unit: 'جم', stock: 2400, minStock: 1000, unitCost: 0.28, expiryDate: '2027-02-20', supplierId: 'SUP-5', category: 'حلويات' },
+        { id: 'ING-26', name: 'بطاطس مقلية (مجمدة)', unit: 'جم', stock: 11000, minStock: 4000, unitCost: 0.08, expiryDate: '2027-03-15', supplierId: 'SUP-4', category: 'مقبلات' },
+        { id: 'ING-27', name: 'خضار طازج (خس وطماطم)', unit: 'جم', stock: 3200, minStock: 2000, unitCost: 0.05, expiryDate: '2026-12-19', supplierId: 'SUP-4', category: 'خضار' },
+        { id: 'ING-28', name: 'أكواب وأوراق تغليف كرابراتا', unit: 'قطعة', stock: 520, minStock: 200, unitCost: 2.2, expiryDate: '2028-01-01', supplierId: 'SUP-6', category: 'تغليف' },
+        { id: 'ING-29', name: 'عبوة ريد بول (جملة)', unit: 'عبوة', stock: 36, minStock: 20, unitCost: 62.0, expiryDate: '2027-09-01', supplierId: 'SUP-5', category: 'مشروبات' },
+        { id: 'ING-30', name: 'مياه معدنية 600 مل', unit: 'زجاجة', stock: 95, minStock: 40, unitCost: 4.5, expiryDate: '2027-12-01', supplierId: 'SUP-5', category: 'مشروبات' }
+      ];
+      const products = [
+        { id: 'PRD-01', name: 'كرك أصلي', category: 'كرك ومشروبات', price: 65, priceSource: 'image', image: './img (7).jpg', active: true, prepTimeTarget: 4 },
+        { id: 'PRD-02', name: 'آيس كرك', category: 'كرك ومشروبات', price: 80, priceSource: 'image', image: './img (23).jpg', active: true, prepTimeTarget: 4 },
+        { id: 'PRD-03', name: 'كرك بالزعفران', category: 'كرك ومشروبات', price: 100, priceSource: 'image', image: './img (4).jpg', active: true, prepTimeTarget: 5 },
+        { id: 'PRD-04', name: 'ريد بول', category: 'كرك ومشروبات', price: 95, priceSource: 'image', image: './img (5).jpg', active: true, prepTimeTarget: 1 },
+        { id: 'PRD-05', name: 'مياه', category: 'كرك ومشروبات', price: 15, priceSource: 'image', image: './img (5).jpg', active: true, prepTimeTarget: 1 },
+        { id: 'PRD-06', name: 'كلوب كلاسيك', category: 'كلوب ساندوتش', price: 130, priceSource: 'image', image: './img (18).jpg', active: true, prepTimeTarget: 10 },
+        { id: 'PRD-07', name: 'كلوب برجر', category: 'كلوب ساندوتش', price: 160, priceSource: 'image', image: './img (22).jpg', active: true, prepTimeTarget: 12 },
+        { id: 'PRD-08', name: 'كلوب زنجر', category: 'كلوب ساندوتش', price: 150, priceSource: 'image', image: './img (22).jpg', active: true, prepTimeTarget: 11 },
+        { id: 'PRD-09', name: 'براتا بيض أومليت', category: 'براتا حادق وفطار', price: 40, priceSource: 'image', image: './img (16).jpg', active: true, prepTimeTarget: 6 },
+        { id: 'PRD-10', name: 'براتا بيض أومليت جبنة', category: 'براتا حادق وفطار', price: 55, priceSource: 'image', image: './img (16).jpg', active: true, prepTimeTarget: 7 },
+        { id: 'PRD-11', name: 'براتا بيض بسطرمة', category: 'براتا حادق وفطار', price: 65, priceSource: 'image', image: './img (16).jpg', active: true, prepTimeTarget: 7 },
+        { id: 'PRD-12', name: 'براتا بيض بالخضار', category: 'براتا حادق وفطار', price: 45, priceSource: 'image', image: './img (16).jpg', active: true, prepTimeTarget: 7 },
+        { id: 'PRD-13', name: 'براتا بطاطس', category: 'براتا حادق وفطار', price: 45, priceSource: 'image', image: './img (16).jpg', active: true, prepTimeTarget: 6 },
+        { id: 'PRD-14', name: 'براتا جبنة شيبسي عمان', category: 'براتا حادق وفطار', price: 80, priceSource: 'image', image: './img (12).jpg', active: true, prepTimeTarget: 6 },
+        { id: 'PRD-15', name: 'براتا حلوم مشوي', category: 'براتا حادق وفطار', price: 70, priceSource: 'image', image: './img (15).jpg', active: true, prepTimeTarget: 8 },
+        { id: 'PRD-16', name: 'براتا ميكس جبن', category: 'براتا حادق وفطار', price: 80, priceSource: 'image', image: './img (16).jpg', active: true, prepTimeTarget: 7 },
+        { id: 'PRD-17', name: 'براتا لبنة زعتر', category: 'براتا حادق وفطار', price: 55, priceSource: 'image', image: './img (3).jpg', active: true, prepTimeTarget: 5 },
+        { id: 'PRD-18', name: 'براتا وايت تشوكلت بلوبيري', category: 'براتا حلو', price: 60, priceSource: 'image', image: './img (1).jpg', active: true, prepTimeTarget: 6 },
+        { id: 'PRD-19', name: 'براتا وايت تشوكلت ستروبيري', category: 'براتا حلو', price: 65, priceSource: 'image', image: './img (1).jpg', active: true, prepTimeTarget: 6 },
+        { id: 'PRD-20', name: 'براتا لبنة وعسل', category: 'براتا حلو', price: 60, priceSource: 'image', image: './img (3).jpg', active: true, prepTimeTarget: 5 },
+        { id: 'PRD-21', name: 'براتا سكلانس', category: 'براتا حلو', price: 75, priceSource: 'image', image: './img (1).jpg', active: true, prepTimeTarget: 6 },
+        { id: 'PRD-22', name: 'براتا مربى وقشطة', category: 'براتا حلو', price: 65, priceSource: 'image', image: './img (1).jpg', active: true, prepTimeTarget: 5 },
+        { id: 'PRD-23', name: 'براتا نوتيلا', category: 'براتا حلو', price: 65, priceSource: 'image', image: './img (11).jpg', active: true, prepTimeTarget: 5 },
+        { id: 'PRD-24', name: 'براتا نوتيلا بالموز', category: 'براتا حلو', price: 75, priceSource: 'demo', image: './img (11).jpg', active: true, prepTimeTarget: 6 },
+        { id: 'PRD-25', name: 'براتا سجق كيري', category: 'براتا لحوم وفراخ', price: 85, priceSource: 'image', image: './img (10).jpg', active: true, prepTimeTarget: 9 },
+        { id: 'PRD-26', name: 'براتا سويت تشيلي', category: 'براتا لحوم وفراخ', price: 90, priceSource: 'image', image: './img (9).jpg', active: true, prepTimeTarget: 9 },
+        { id: 'PRD-27', name: 'براتا تندوري', category: 'براتا لحوم وفراخ', price: 85, priceSource: 'image', image: './img (9).jpg', active: true, prepTimeTarget: 9 },
+        { id: 'PRD-28', name: 'براتا كيما', category: 'براتا لحوم وفراخ', price: 110, priceSource: 'image', image: './img (10).jpg', active: true, prepTimeTarget: 10 },
+        { id: 'PRD-29', name: 'براتا فاهيتا', category: 'براتا لحوم وفراخ', price: 95, priceSource: 'image', image: './img (2).jpg', active: true, prepTimeTarget: 9 },
+        { id: 'PRD-30', name: 'براتا زنجر', category: 'براتا لحوم وفراخ', price: 90, priceSource: 'image', image: './img (2).jpg', active: true, prepTimeTarget: 9 },
+        { id: 'PRD-31', name: 'برجر براتا', category: 'براتا لحوم وفراخ', price: 95, priceSource: 'demo', image: './img (8).jpg', active: true, prepTimeTarget: 9 },
+        { id: 'PRD-32', name: 'براتا تركي مدخن شيدر', category: 'براتا لحوم وفراخ', price: 85, priceSource: 'demo', image: './img (8).jpg', active: true, prepTimeTarget: 7 }
+      ];
+      const recipes = [
+        { productId: 'PRD-01', items: [{ ingredientId: 'ING-03', qty: 10 }, { ingredientId: 'ING-04', qty: 80 }, { ingredientId: 'ING-06', qty: 2 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-02', items: [{ ingredientId: 'ING-03', qty: 12 }, { ingredientId: 'ING-04', qty: 100 }, { ingredientId: 'ING-06', qty: 2 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-03', items: [{ ingredientId: 'ING-03', qty: 10 }, { ingredientId: 'ING-04', qty: 90 }, { ingredientId: 'ING-05', qty: 0.35 }, { ingredientId: 'ING-06', qty: 2 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-04', items: [{ ingredientId: 'ING-29', qty: 1 }] },
+        { productId: 'PRD-05', items: [{ ingredientId: 'ING-30', qty: 1 }] },
+        { productId: 'PRD-06', items: [{ ingredientId: 'ING-02', qty: 3 }, { ingredientId: 'ING-21', qty: 1 }, { ingredientId: 'ING-16', qty: 2 }, { ingredientId: 'ING-12', qty: 50 }, { ingredientId: 'ING-26', qty: 120 }, { ingredientId: 'ING-27', qty: 40 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-07', items: [{ ingredientId: 'ING-02', qty: 3 }, { ingredientId: 'ING-14', qty: 1 }, { ingredientId: 'ING-16', qty: 2 }, { ingredientId: 'ING-13', qty: 55 }, { ingredientId: 'ING-26', qty: 120 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-08', items: [{ ingredientId: 'ING-02', qty: 3 }, { ingredientId: 'ING-07', qty: 110 }, { ingredientId: 'ING-16', qty: 2 }, { ingredientId: 'ING-12', qty: 40 }, { ingredientId: 'ING-26', qty: 120 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-09', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-21', qty: 2 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-10', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-21', qty: 2 }, { ingredientId: 'ING-18', qty: 40 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-11', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-21', qty: 2 }, { ingredientId: 'ING-22', qty: 45 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-12', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-21', qty: 2 }, { ingredientId: 'ING-27', qty: 60 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-13', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-26', qty: 130 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-14', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-23', qty: 1 }, { ingredientId: 'ING-17', qty: 2 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-15', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-19', qty: 70 }, { ingredientId: 'ING-27', qty: 40 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-16', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-18', qty: 80 }, { ingredientId: 'ING-16', qty: 1 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-17', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-20', qty: 65 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-18', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-25', qty: 55 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-19', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-25', qty: 65 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-20', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-20', qty: 60 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-21', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-20', qty: 50 }, { ingredientId: 'ING-25', qty: 30 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-22', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-20', qty: 55 }, { ingredientId: 'ING-25', qty: 35 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-23', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-24', qty: 55 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-24', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-24', qty: 65 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-25', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-11', qty: 80 }, { ingredientId: 'ING-17', qty: 2 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-26', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-09', qty: 95 }, { ingredientId: 'ING-27', qty: 35 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-27', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-08', qty: 95 }, { ingredientId: 'ING-27', qty: 35 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-28', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-10', qty: 110 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-29', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-09', qty: 100 }, { ingredientId: 'ING-18', qty: 35 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-30', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-07', qty: 95 }, { ingredientId: 'ING-15', qty: 40 }, { ingredientId: 'ING-27', qty: 30 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-31', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-14', qty: 1 }, { ingredientId: 'ING-16', qty: 1 }, { ingredientId: 'ING-28', qty: 1 }] },
+        { productId: 'PRD-32', items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-12', qty: 65 }, { ingredientId: 'ING-16', qty: 2 }, { ingredientId: 'ING-27', qty: 30 }, { ingredientId: 'ING-28', qty: 1 }] }
+      ];
+      const employees = [
+        { id: 'EMP-1', name: 'أحمد حسن', role: 'مدير الفرع', shiftPref: 'صباحية', hourlyRate: 75, phone: '01112223301', active: true },
+        { id: 'EMP-2', name: 'محمود سيد', role: 'شيف رئيسي', shiftPref: 'صباحية', hourlyRate: 65, phone: '01112223302', active: true },
+        { id: 'EMP-3', name: 'يوسف طارق', role: 'شيف جريل براتا', shiftPref: 'مسائية', hourlyRate: 52, phone: '01112223303', active: true },
+        { id: 'EMP-4', name: 'كريم عادل', role: 'باريستا كرك', shiftPref: 'صباحية', hourlyRate: 48, phone: '01112223304', active: true },
+        { id: 'EMP-5', name: 'مصطفى نبيل', role: 'باريستا كرك', shiftPref: 'مسائية', hourlyRate: 48, phone: '01112223305', active: true },
+        { id: 'EMP-6', name: 'سلمى إبراهيم', role: 'كاشير / POS', shiftPref: 'صباحية', hourlyRate: 45, phone: '01112223306', active: true },
+        { id: 'EMP-7', name: 'نورهان جمال', role: 'كاشير / POS', shiftPref: 'مسائية', hourlyRate: 45, phone: '01112223307', active: true },
+        { id: 'EMP-8', name: 'عمر فتحي', role: 'طيار دليفري', shiftPref: 'مسائية', hourlyRate: 40, phone: '01112223308', active: true },
+        { id: 'EMP-9', name: 'حسام علي', role: 'ويتر صالة', shiftPref: 'مسائية', hourlyRate: 38, phone: '01112223309', active: true }
+      ];
+      let seed = 4219;
+      function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+      function pick(arr) { return arr[Math.floor(rand() * arr.length)]; }
+      const weightedProducts = ['PRD-01','PRD-01','PRD-01','PRD-01','PRD-01','PRD-02','PRD-02','PRD-02','PRD-03','PRD-03','PRD-30','PRD-30','PRD-30','PRD-30','PRD-17','PRD-17','PRD-17','PRD-16','PRD-16','PRD-16','PRD-28','PRD-28','PRD-28','PRD-07','PRD-07','PRD-08','PRD-08','PRD-06','PRD-06','PRD-25','PRD-25','PRD-25','PRD-27','PRD-27','PRD-29','PRD-29','PRD-14','PRD-14','PRD-23','PRD-23','PRD-10','PRD-10','PRD-15','PRD-21','PRD-18','PRD-04','PRD-12','PRD-11','PRD-26','PRD-31','PRD-32'];
+      const ingMap = Object.fromEntries(ingredients.map(i => [i.id, i]));
+      const recMap = Object.fromEntries(recipes.map(r => [r.productId, r]));
+      const prdMap = Object.fromEntries(products.map(p => [p.id, p]));
+      function calcCost(pid) { const r = recMap[pid]; return r ? r.items.reduce((s, it) => s + it.qty * (ingMap[it.ingredientId]?.unitCost || 0), 0) : 0; }
+      const shifts = [];
+      for (let d = 34; d >= 0; d--) {
+        const dateStr = addDays(TODAY_ISO, -d);
+        shifts.push({ id: `SHF-${dateStr}-M`, date: dateStr, name: 'الوردية الصباحية', timeRange: '08:00 - 16:00', cashierId: 'EMP-6', openingCash: 1500, actualCash: 0, status: 'مغلقة' });
+        shifts.push({ id: `SHF-${dateStr}-E`, date: dateStr, name: 'الوردية المسائية', timeRange: '16:00 - 00:00', cashierId: 'EMP-7', openingCash: 2000, actualCash: 0, status: d === 0 ? 'مفتوحة' : 'مغلقة' });
+      }
+      const orders = [];
+      const orderTypes = ['صالة', 'تيك أواي', 'تيك أواي', 'دليفري', 'دليفري'];
+      const payMethods = ['كاش', 'كاش', 'بطاقة بنكية', 'إنستاباي / محفظة'];
+      const peakHours = [10, 11, 13, 14, 18, 19, 20, 20, 21, 21, 22, 22, 23];
+      let ordNum = 1001;
+      for (let d = 34; d >= 0; d--) {
+        const dateStr = addDays(TODAY_ISO, -d);
+        const countToday = d === 0 ? 11 : (11 + Math.floor(rand() * 5));
+        for (let k = 0; k < countToday; k++) {
+          const hr = d === 0 ? (10 + k) : pick(peakHours);
+          const min = Math.floor(rand() * 55);
+          const ts = `${dateStr}T${String(Math.min(23, hr)).padStart(2, '0')}:${String(min).padStart(2, '0')}:00`;
+          const isEvening = hr >= 16;
+          const shiftId = `SHF-${dateStr}-${isEvening ? 'E' : 'M'}`;
+          const oType = pick(orderTypes);
+          const itemCount = 1 + Math.floor(rand() * 3);
+          const items = [];
+          for (let j = 0; j < itemCount; j++) {
+            const pid = pick(weightedProducts);
+            const p = prdMap[pid];
+            const existing = items.find(x => x.productId === pid);
+            const qty = 1 + (rand() > 0.78 ? 1 : 0);
+            if (existing) existing.qty += qty;
+            else items.push({ productId: pid, qty, unitPrice: p.price, unitCost: Number(calcCost(pid).toFixed(2)) });
+          }
+          const subtotal = items.reduce((s, it) => s + it.qty * it.unitPrice, 0);
+          const discount = rand() > 0.86 ? Math.round(subtotal * 0.1) : 0;
+          const total = Math.max(0, subtotal - discount);
+          let status = 'مكتمل';
+          if (d === 0 && k >= countToday - 3) status = k === countToday - 1 ? 'جديد' : (k === countToday - 2 ? 'قيد التحضير' : 'جاهز');
+          else if (rand() > 0.94) status = 'ملغي';
+          const basePrep = d < 7 ? 11 + Math.floor(rand() * 7) : 8 + Math.floor(rand() * 5);
+          const prepMinutes = status === 'جديد' ? 0 : (d === 0 && status === 'قيد التحضير' ? 17 : basePrep);
+          orders.push({
+            id: `ORD-${ordNum++}`, createdAt: ts, type: oType, tableNo: oType === 'صالة' ? `طاولة ${1 + Math.floor(rand() * 8)}` : '',
+            items, subtotal, discount, tax: 0, total, paymentMethod: pick(payMethods), status,
+            prepMinutes, completionMinutes: status === 'مكتمل' ? prepMinutes + 3 : 0, shiftId, employeeId: isEvening ? 'EMP-7' : 'EMP-6', notes: '', inventoryDeducted: status === 'مكتمل'
+          });
+        }
+      }
+      shifts.forEach((sh, idx) => {
+        if (sh.status === 'مغلقة') {
+          const cashSales = orders.filter(o => o.shiftId === sh.id && o.status === 'مكتمل' && o.paymentMethod === 'كاش').reduce((s, o) => s + o.total, 0);
+          const expected = sh.openingCash + cashSales;
+          sh.actualCash = expected + ((idx % 7 === 0) ? -45 : (idx % 11 === 0 ? 20 : 0));
+        }
+      });
+      const expenses = [
+        { id: 'EXP-101', date: addDays(TODAY_ISO, -32), category: 'إيجار', description: 'إيجار المحل - بني سويف شرق النيل (الشهر السابق)', amount: 14500, paymentMethod: 'كاش' },
+        { id: 'EXP-102', date: addDays(TODAY_ISO, -29), category: 'مرافق وكهرباء', description: 'فاتورة كهرباء وأسطوانات غاز', amount: 2400, paymentMethod: 'كاش' },
+        { id: 'EXP-103', date: addDays(TODAY_ISO, -27), category: 'رواتب وأجور', description: 'رواتب الموظفين (نصف شهر)', amount: 12000, paymentMethod: 'كاش' },
+        { id: 'EXP-104', date: addDays(TODAY_ISO, -25), category: 'تسويق وإعلانات', description: 'إعلانات فيسبوك - عرض 4 براتا والخامسة مجاناً', amount: 900, paymentMethod: 'بطاقة بنكية' },
+        { id: 'EXP-105', date: addDays(TODAY_ISO, -23), category: 'تغليف ومستلزمات', description: 'أكواب كرافت مطبوعة وورق زبدة', amount: 1650, paymentMethod: 'كاش' },
+        { id: 'EXP-106', date: addDays(TODAY_ISO, -21), category: 'توصيل ووقود', description: 'بنزين وصيانة موتوسيكل الدليفري', amount: 650, paymentMethod: 'كاش' },
+        { id: 'EXP-107', date: addDays(TODAY_ISO, -19), category: 'صيانة', description: 'معايرة وضبط ترموستات الجريل', amount: 480, paymentMethod: 'كاش' },
+        { id: 'EXP-108', date: addDays(TODAY_ISO, -17), category: 'مرافق وكهرباء', description: 'اشتراك الإنترنت وخط الكاشير', amount: 550, paymentMethod: 'بطاقة بنكية' },
+        { id: 'EXP-109', date: addDays(TODAY_ISO, -15), category: 'رواتب وأجور', description: 'رواتب منتصف الشهر للموظفين', amount: 12500, paymentMethod: 'كاش' },
+        { id: 'EXP-110', date: addDays(TODAY_ISO, -14), category: 'تسويق وإعلانات', description: 'مطبوعات حملة التوصيل المجاني', amount: 750, paymentMethod: 'كاش' },
+        { id: 'EXP-111', date: addDays(TODAY_ISO, -12), category: 'نظافة وتعقيم', description: 'منظفات ومطهرات المطبخ', amount: 420, paymentMethod: 'كاش' },
+        { id: 'EXP-112', date: addDays(TODAY_ISO, -10), category: 'مرافق وكهرباء', description: 'فاتورة الكهرباء التجارية', amount: 3150, paymentMethod: 'بطاقة بنكية' },
+        { id: 'EXP-113', date: addDays(TODAY_ISO, -8), category: 'تغليف ومستلزمات', description: 'علب تيك أواي ومناديل مطبوعة', amount: 1850, paymentMethod: 'كاش' },
+        { id: 'EXP-114', date: addDays(TODAY_ISO, -7), category: 'توصيل ووقود', description: 'بدل بنزين طياري التوصيل', amount: 720, paymentMethod: 'كاش' },
+        { id: 'EXP-115', date: addDays(TODAY_ISO, -5), category: 'تسويق وإعلانات', description: 'حملة ترويج إنستجرام وريلز', amount: 1350, paymentMethod: 'بطاقة بنكية' },
+        { id: 'EXP-116', date: addDays(TODAY_ISO, -4), category: 'صيانة', description: 'تنظيف وصيانة غلاية الكرك', amount: 390, paymentMethod: 'كاش' },
+        { id: 'EXP-117', date: addDays(TODAY_ISO, -3), category: 'إيجار', description: 'إيجار المحل - بني سويف شرق النيل (الحالي)', amount: 15000, paymentMethod: 'كاش' },
+        { id: 'EXP-118', date: addDays(TODAY_ISO, -2), category: 'مرافق وكهرباء', description: 'إعادة تعبئة 4 أسطوانات غاز', amount: 980, paymentMethod: 'كاش' },
+        { id: 'EXP-119', date: addDays(TODAY_ISO, -1), category: 'رواتب وأجور', description: 'حوافز وساعات إضافية لنهاية الأسبوع', amount: 1400, paymentMethod: 'كاش' },
+        { id: 'EXP-120', date: TODAY_ISO, category: 'توصيل ووقود', description: 'وقود دليفري يومي', amount: 180, paymentMethod: 'كاش' }
+      ];
+      const waste = [
+        { id: 'WST-01', date: addDays(TODAY_ISO, -24), ingredientId: 'ING-07', qty: 650, unitCost: 0.28, reason: 'إفراط في الإنتاج', shiftName: 'الوردية المسائية', notes: 'كمية زنجر زائدة آخر الليل' },
+        { id: 'WST-02', date: addDays(TODAY_ISO, -21), ingredientId: 'ING-19', qty: 400, unitCost: 0.36, reason: 'مكونات منتهية الصلاحية', shiftName: 'الوردية الصباحية', notes: 'عبوة حلوم انتهت صلاحيتها' },
+        { id: 'WST-03', date: addDays(TODAY_ISO, -18), ingredientId: 'ING-01', qty: 14, unitCost: 5.5, reason: 'أخطاء تحضير', shiftName: 'الوردية المسائية', notes: 'تمزق العجين على الجريل' },
+        { id: 'WST-04', date: addDays(TODAY_ISO, -15), ingredientId: 'ING-10', qty: 800, unitCost: 0.42, reason: 'مشاكل تخزين', shiftName: 'الوردية الصباحية', notes: 'ترك باب الثلاجة مفتوحاً' },
+        { id: 'WST-05', date: addDays(TODAY_ISO, -12), ingredientId: 'ING-27', qty: 900, unitCost: 0.05, reason: 'مكونات منتهية الصلاحية', shiftName: 'الوردية الصباحية', notes: 'تلف خس آيسبرج' },
+        { id: 'WST-06', date: addDays(TODAY_ISO, -9), ingredientId: 'ING-04', qty: 1200, unitCost: 0.12, reason: 'إفراط في الإنتاج', shiftName: 'الوردية المسائية', notes: 'فائض غلاية كرك' },
+        { id: 'WST-07', date: addDays(TODAY_ISO, -7), ingredientId: 'ING-07', qty: 950, unitCost: 0.28, reason: 'أخطاء تحضير', shiftName: 'الوردية المسائية', notes: 'تسوية زائدة للدجاج' },
+        { id: 'WST-08', date: addDays(TODAY_ISO, -5), ingredientId: 'ING-10', qty: 750, unitCost: 0.42, reason: 'مرتجعات عملاء', shiftName: 'الوردية المسائية', notes: 'إعادة تحضير طلب خطأ' },
+        { id: 'WST-09', date: addDays(TODAY_ISO, -3), ingredientId: 'ING-01', qty: 11, unitCost: 5.5, reason: 'أخطاء تحضير', shiftName: 'الوردية الصباحية', notes: 'احتراق طبقة براتا' },
+        { id: 'WST-10', date: addDays(TODAY_ISO, -2), ingredientId: 'ING-17', qty: 8, unitCost: 6.5, reason: 'مشاكل تخزين', shiftName: 'الوردية المسائية', notes: 'تلف علبة جبن كيري' },
+        { id: 'WST-11', date: addDays(TODAY_ISO, -1), ingredientId: 'ING-07', qty: 500, unitCost: 0.28, reason: 'إفراط في الإنتاج', shiftName: 'الوردية المسائية', notes: 'فائض إغلاق الوردية' }
+      ];
+      const purchases = [
+        { id: 'PUR-01', date: addDays(TODAY_ISO, -28), supplierId: 'SUP-4', ingredientId: 'ING-01', qty: 300, unitCost: 5.5, totalCost: 1650 },
+        { id: 'PUR-02', date: addDays(TODAY_ISO, -25), supplierId: 'SUP-2', ingredientId: 'ING-07', qty: 8000, unitCost: 0.28, totalCost: 2240 },
+        { id: 'PUR-03', date: addDays(TODAY_ISO, -22), supplierId: 'SUP-1', ingredientId: 'ING-04', qty: 24000, unitCost: 0.12, totalCost: 2880 },
+        { id: 'PUR-04', date: addDays(TODAY_ISO, -20), supplierId: 'SUP-3', ingredientId: 'ING-05', qty: 30, unitCost: 65.0, totalCost: 1950 },
+        { id: 'PUR-05', date: addDays(TODAY_ISO, -18), supplierId: 'SUP-2', ingredientId: 'ING-10', qty: 6000, unitCost: 0.42, totalCost: 2520 },
+        { id: 'PUR-06', date: addDays(TODAY_ISO, -14), supplierId: 'SUP-4', ingredientId: 'ING-01', qty: 300, unitCost: 5.5, totalCost: 1650 },
+        { id: 'PUR-07', date: addDays(TODAY_ISO, -11), supplierId: 'SUP-1', ingredientId: 'ING-18', qty: 6000, unitCost: 0.24, totalCost: 1440 },
+        { id: 'PUR-08', date: addDays(TODAY_ISO, -9), supplierId: 'SUP-2', ingredientId: 'ING-08', qty: 7000, unitCost: 0.27, totalCost: 1890 },
+        { id: 'PUR-09', date: addDays(TODAY_ISO, -6), supplierId: 'SUP-6', ingredientId: 'ING-28', qty: 600, unitCost: 2.2, totalCost: 1320 },
+        { id: 'PUR-10', date: addDays(TODAY_ISO, -4), supplierId: 'SUP-5', ingredientId: 'ING-24', qty: 4000, unitCost: 0.32, totalCost: 1280 },
+        { id: 'PUR-11', date: addDays(TODAY_ISO, -2), supplierId: 'SUP-1', ingredientId: 'ING-20', qty: 5000, unitCost: 0.18, totalCost: 900 }
+      ];
+      const movements = [
+        ...purchases.map((p, i) => ({ id: `MOV-P${i + 1}`, date: p.date, ingredientId: p.ingredientId, type: 'شراء وتوريد', qtyDelta: p.qty, unitCost: p.unitCost, reference: p.id, note: 'توريد مورد' })),
+        ...waste.slice(0, 6).map((w, i) => ({ id: `MOV-W${i + 1}`, date: w.date, ingredientId: w.ingredientId, type: 'هالك', qtyDelta: -w.qty, unitCost: w.unitCost, reference: w.id, note: w.reason }))
+      ];
+      return { meta: { restaurantName: 'كرابراتا — كرك وبراتا', currency: 'ج.م', version: 1 }, suppliers, ingredients, products, recipes, orders, expenses, waste, purchases, movements, employees, shifts };
+    }
+
+    function loadDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { const f = createDemoDataset(); localStorage.setItem(STORAGE_KEY, JSON.stringify(f)); return f; }
+      try { return JSON.parse(raw); } catch { const f = createDemoDataset(); localStorage.setItem(STORAGE_KEY, JSON.stringify(f)); return f; }
+    }
+    function saveDB(db) { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    function confirmRestoreDemo() {
+      if (confirm('هل تريد استعادة البيانات التجريبية الأصلية؟')) { saveDB(createDemoDataset()); renderAll(); showToast('تمت استعادة البيانات التجريبية'); }
+    }
+    function getRecipeCost(db, productId) {
+      const rec = db.recipes.find(r => r.productId === productId);
+      if (!rec) return 0;
+      const ingMap = Object.fromEntries(db.ingredients.map(i => [i.id, i]));
+      return rec.items.reduce((s, it) => s + it.qty * (ingMap[it.ingredientId]?.unitCost || 0), 0);
+    }
+    function deductInventoryForOrder(db, order) {
+      if (order.inventoryDeducted) return;
+      const ingMap = Object.fromEntries(db.ingredients.map(i => [i.id, i]));
+      order.items.forEach(item => {
+        const rec = db.recipes.find(r => r.productId === item.productId);
+        if (!rec) return;
+        rec.items.forEach(ri => {
+          const ing = ingMap[ri.ingredientId];
+          if (ing) {
+            const used = ri.qty * item.qty;
+            ing.stock = Math.max(0, Number((ing.stock - used).toFixed(2)));
+            db.movements.unshift({
+              id: 'MOV-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 10),
+              date: TODAY_ISO, ingredientId: ing.id, type: 'استهلاك طلب',
+              qtyDelta: -used, unitCost: ing.unitCost, reference: order.id, note: `طلب مكتمل (${item.qty}×)`
+            });
+          }
+        });
+      });
+      order.inventoryDeducted = true;
+    }
+
+    function activateTab(tabId) {
+      document.querySelectorAll('.ops-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+    }
+    document.querySelectorAll('.ops-tab').forEach(btn => {
+      btn.addEventListener('click', () => { activateTab(btn.dataset.tab); history.replaceState(null, '', '#' + btn.dataset.tab); });
+    });
+    if (location.hash) { const h = location.hash.slice(1); if (document.getElementById('tab-' + h)) activateTab(h); }
+
+    let cart = [];
+    function toggleTableField() {
+      document.getElementById('cartTableWrap').style.display = document.getElementById('cartOrderType').value === 'صالة' ? 'block' : 'none';
+    }
+    function addToCart(productId) {
+      const ex = cart.find(c => c.productId === productId);
+      if (ex) ex.qty++; else cart.push({ productId, qty: 1 });
+      renderCart();
+    }
+    function changeCartQty(productId, delta) {
+      const idx = cart.findIndex(c => c.productId === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+    function clearCart() { cart = []; document.getElementById('cartDiscount').value = 0; renderCart(); }
+
+    function renderPOSMenu() {
+      const db = loadDB();
+      const cats = ['ALL', ...new Set(db.products.map(p => p.category))];
+      const catSel = document.getElementById('posCategory');
+      const curCat = catSel.value || 'ALL';
+      catSel.innerHTML = cats.map(c => `<option value="${c}">${c === 'ALL' ? 'كل الأقسام' : c}</option>`).join('');
+      catSel.value = curCat;
+      const q = document.getElementById('posSearch').value.toLowerCase();
+      const list = db.products.filter(p => p.active && (curCat === 'ALL' || p.category === curCat) && p.name.toLowerCase().includes(q));
+      document.getElementById('posMenuGrid').innerHTML = list.map(p => `
+        <div class="pos-item" onclick="addToCart('${p.id}')">
+          <img src="${p.image}" alt="${p.name}" />
+          <div class="pos-item-name">${p.name}</div>
+          <div class="pos-item-price">${p.price} ج.م</div>
+        </div>
+      `).join('');
+    }
+
+    function renderCart() {
+      const db = loadDB();
+      const prdMap = Object.fromEntries(db.products.map(p => [p.id, p]));
+      const listEl = document.getElementById('cartItemsList');
+      if (!cart.length) {
+        listEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:12.5px">اضغط على الأصناف لإضافتها إلى الفاتورة</div>';
+      } else {
+        listEl.innerHTML = cart.map(c => {
+          const p = prdMap[c.productId];
+          return `
+            <div class="cart-row">
+              <div><strong>${p.name}</strong><div style="font-size:11px;color:var(--text-muted)">${p.price} ج.م / قطعة</div></div>
+              <div class="qty-ctrl">
+                <button class="qty-btn" onclick="changeCartQty('${c.productId}', -1)">-</button>
+                <span style="min-width:20px;text-align:center;font-weight:700">${c.qty}</span>
+                <button class="qty-btn" onclick="changeCartQty('${c.productId}', 1)">+</button>
+                <strong style="min-width:56px;text-align:left">${p.price * c.qty}</strong>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      const subtotal = cart.reduce((s, c) => s + c.qty * (prdMap[c.productId]?.price || 0), 0);
+      const disc = Math.max(0, Number(document.getElementById('cartDiscount').value) || 0);
+      const total = Math.max(0, subtotal - disc);
+      document.getElementById('cartSubtotal').textContent = formatEGP(subtotal);
+      document.getElementById('cartDiscountDisp').textContent = formatEGP(disc);
+      document.getElementById('cartTotal').textContent = formatEGP(total);
+    }
+
+    function submitPOSOrder(status) {
+      if (!cart.length) { alert('أضف صنفاً واحداً على الأقل للطلب.'); return; }
+      const db = loadDB();
+      const prdMap = Object.fromEntries(db.products.map(p => [p.id, p]));
+      const items = cart.map(c => ({ productId: c.productId, qty: c.qty, unitPrice: prdMap[c.productId].price, unitCost: Number(getRecipeCost(db, c.productId).toFixed(2)) }));
+      const subtotal = items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+      const discount = Math.max(0, Number(document.getElementById('cartDiscount').value) || 0);
+      const total = Math.max(0, subtotal - discount);
+      const type = document.getElementById('cartOrderType').value;
+      const openShift = db.shifts.find(s => s.status === 'مفتوحة') || db.shifts[db.shifts.length - 1];
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:00`;
+      const newOrder = {
+        id: 'ORD-' + (1001 + db.orders.length), createdAt: `${TODAY_ISO}T${hhmm}`, type,
+        tableNo: type === 'صالة' ? document.getElementById('cartTableNo').value : '',
+        items, subtotal, discount, tax: 0, total, paymentMethod: document.getElementById('cartPayment').value, status,
+        prepMinutes: status === 'مكتمل' ? 9 : 0, completionMinutes: status === 'مكتمل' ? 12 : 0,
+        shiftId: openShift?.id || '', employeeId: openShift?.cashierId || 'EMP-7', notes: '', inventoryDeducted: false
+      };
+      if (status === 'مكتمل') deductInventoryForOrder(db, newOrder);
+      db.orders.push(newOrder);
+      saveDB(db); clearCart(); renderAll(); showToast(`تم إنشاء الطلب ${newOrder.id} (${status})`);
+    }
+
+    function renderOrdersTable() {
+      const db = loadDB();
+      const prdMap = Object.fromEntries(db.products.map(p => [p.id, p]));
+      const q = document.getElementById('orderSearch').value.toLowerCase();
+      const sf = document.getElementById('orderStatusFilter').value;
+      const tf = document.getElementById('orderTypeFilter').value;
+      const list = [...db.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).filter(o => {
+        if (sf !== 'ALL' && o.status !== sf) return false;
+        if (tf !== 'ALL' && o.type !== tf) return false;
+        const txt = (o.id + ' ' + o.items.map(i => prdMap[i.productId]?.name || '').join(' ')).toLowerCase();
+        return txt.includes(q);
+      }).slice(0, 45);
+      const badgeMap = { 'جديد': 'badge-info', 'قيد التحضير': 'badge-warning', 'جاهز': 'badge-neutral', 'مكتمل': 'badge-success', 'ملغي': 'badge-danger' };
+      document.getElementById('ordersTableBody').innerHTML = list.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong></td><td>${o.createdAt.replace('T', ' ').slice(0, 16)}</td>
+          <td>${o.type}${o.tableNo ? ` (${o.tableNo})` : ''}</td>
+          <td style="max-width:250px">${o.items.map(i => `${i.qty}× ${prdMap[i.productId]?.name || i.productId}`).join('، ')}</td>
+          <td>${o.discount ? formatEGP(o.discount) : '—'}</td><td><strong>${formatEGP(o.total)}</strong></td>
+          <td>${o.paymentMethod}</td><td><span class="badge ${badgeMap[o.status]}">${o.status}</span></td>
+          <td style="white-space:nowrap">
+            ${o.status === 'جديد' ? `<button class="btn btn-sm btn-outline" onclick="setOrderStatus('${o.id}','قيد التحضير')">تحضير</button>` : ''}
+            ${o.status === 'قيد التحضير' ? `<button class="btn btn-sm btn-outline" onclick="setOrderStatus('${o.id}','جاهز')">جاهز</button>` : ''}
+            ${['جديد','قيد التحضير','جاهز'].includes(o.status) ? `<button class="btn btn-sm btn-success" onclick="setOrderStatus('${o.id}','مكتمل')">إتمام</button>` : ''}
+            <button class="btn btn-sm btn-outline" onclick="openEditOrderModal('${o.id}')">تعديل</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function setOrderStatus(orderId, newStatus) {
+      const db = loadDB();
+      const ord = db.orders.find(o => o.id === orderId);
+      if (!ord) return;
+      ord.status = newStatus;
+      if (newStatus === 'قيد التحضير' && !ord.prepMinutes) ord.prepMinutes = 6;
+      if (newStatus === 'مكتمل') { if (!ord.prepMinutes) ord.prepMinutes = 10; ord.completionMinutes = ord.prepMinutes + 3; deductInventoryForOrder(db, ord); }
+      saveDB(db); renderAll(); showToast(`تم تحديث الطلب ${orderId} إلى ${newStatus}`);
+    }
+
+    function openEditOrderModal(orderId) {
+      const db = loadDB();
+      const ord = db.orders.find(o => o.id === orderId);
+      if (!ord) return;
+      const prdMap = Object.fromEntries(db.products.map(p => [p.id, p]));
+      document.getElementById('modalTitle').textContent = `تعديل الطلب ${ord.id}`;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="form-grid">
+          <div class="form-field"><label>الحالة</label>
+            <select id="editOrdStatus">${['جديد','قيد التحضير','جاهز','مكتمل','ملغي'].map(s => `<option ${ord.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+          </div>
+          <div class="form-field"><label>الخصم (ج.م)</label><input type="number" id="editOrdDisc" value="${ord.discount}" min="0" /></div>
+          <div class="form-field"><label>طريقة الدفع</label>
+            <select id="editOrdPay">${['كاش','بطاقة بنكية','إنستاباي / محفظة'].map(p => `<option ${ord.paymentMethod === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div style="margin:10px 0;font-weight:700;font-size:13px">الأصناف (0 يحذف الصنف)</div>
+        ${ord.items.map((it, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #EFE7DC">
+            <span>${prdMap[it.productId]?.name || it.productId} (${it.unitPrice} ج.م)</span>
+            <input type="number" id="editOrdQty_${idx}" value="${it.qty}" min="0" style="width:80px" />
+          </div>
+        `).join('')}
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:end">
+          <div class="form-field" style="flex:1;margin:0"><label>إضافة صنف</label>
+            <select id="editOrdAddProd"><option value="">-- اختر صنفاً --</option>${db.products.map(p => `<option value="${p.id}">${p.name} (${p.price} ج.م)</option>`).join('')}</select>
+          </div>
+          <button class="btn btn-primary" onclick="saveEditedOrder('${ord.id}')">حفظ التعديلات</button>
+        </div>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function saveEditedOrder(orderId) {
+      const db = loadDB();
+      const ord = db.orders.find(o => o.id === orderId);
+      const prdMap = Object.fromEntries(db.products.map(p => [p.id, p]));
+      const updatedItems = [];
+      ord.items.forEach((it, idx) => { const q = Number(document.getElementById(`editOrdQty_${idx}`).value); if (q > 0) updatedItems.push({ ...it, qty: q }); });
+      const addPid = document.getElementById('editOrdAddProd').value;
+      if (addPid && prdMap[addPid]) {
+        const ex = updatedItems.find(x => x.productId === addPid);
+        if (ex) ex.qty += 1; else updatedItems.push({ productId: addPid, qty: 1, unitPrice: prdMap[addPid].price, unitCost: Number(getRecipeCost(db, addPid).toFixed(2)) });
+      }
+      if (!updatedItems.length) { alert('يجب أن يحتوي الطلب على صنف واحد على الأقل.'); return; }
+      ord.items = updatedItems;
+      ord.subtotal = updatedItems.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+      ord.discount = Math.max(0, Number(document.getElementById('editOrdDisc').value) || 0);
+      ord.total = Math.max(0, ord.subtotal - ord.discount);
+      ord.paymentMethod = document.getElementById('editOrdPay').value;
+      ord.status = document.getElementById('editOrdStatus').value;
+      if (ord.status === 'مكتمل') deductInventoryForOrder(db, ord);
+      saveDB(db); closeModal(); renderAll(); showToast(`تم تحديث الطلب ${ord.id}`);
+    }
+
+    function renderMenuMgr() {
+      const db = loadDB();
+      const cats = ['ALL', ...new Set(db.products.map(p => p.category))];
+      const catSel = document.getElementById('menuCatFilter');
+      const curCat = catSel.value || 'ALL';
+      catSel.innerHTML = cats.map(c => `<option value="${c}">${c === 'ALL' ? 'كل الأقسام' : c}</option>`).join('');
+      catSel.value = curCat;
+      const q = document.getElementById('menuSearch').value.toLowerCase();
+      const list = db.products.filter(p => (curCat === 'ALL' || p.category === curCat) && p.name.toLowerCase().includes(q));
+      document.getElementById('menuMgrBody').innerHTML = list.map(p => {
+        const cost = getRecipeCost(db, p.id);
+        const profit = p.price - cost;
+        const fc = p.price > 0 ? (cost / p.price) * 100 : 0;
+        const fcBadge = fc > 38 ? 'badge-danger' : (fc > 28 ? 'badge-warning' : 'badge-success');
+        return `
+          <tr>
+            <td><div style="display:flex;align-items:center;gap:8px;"><img src="${p.image}" alt="${p.name}" style="width:36px;height:36px;border-radius:6px;object-fit:cover" /><strong>${p.name}</strong></div></td>
+            <td>${p.category}</td><td><strong>${p.price} ج.م</strong></td>
+            <td><span class="badge ${p.priceSource === 'image' ? 'badge-neutral' : 'badge-info'}">${p.priceSource === 'image' ? 'صورة المنيو' : 'سعر تجريبي'}</span></td>
+            <td>${cost.toFixed(1)} ج.م</td>
+            <td style="font-weight:700;color:var(--status-success)">${profit.toFixed(1)} ج.م</td>
+            <td><span class="badge ${fcBadge}">${fc.toFixed(1)}%</span></td>
+            <td><span class="badge ${p.active ? 'badge-success' : 'badge-danger'}">${p.active ? 'متاح' : 'مخفي'}</span></td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-sm btn-outline" onclick="openProductModal('${p.id}')">تعديل</button>
+              <button class="btn btn-sm btn-outline" onclick="deleteProduct('${p.id}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openProductModal(productId = null) {
+      const db = loadDB();
+      const p = productId ? db.products.find(x => x.id === productId) : { name: '', category: 'براتا حادق وفطار', price: 70, priceSource: 'demo', image: './img (16).jpg', active: true };
+      document.getElementById('modalTitle').textContent = productId ? `تعديل ${p.name}` : 'إضافة صنف جديد';
+      document.getElementById('modalBody').innerHTML = `
+        <div class="form-grid">
+          <div class="form-field"><label>اسم الصنف</label><input id="pmName" value="${p.name}" /></div>
+          <div class="form-field"><label>القسم</label>
+            <select id="pmCat">${['كرك ومشروبات','كلوب ساندوتش','براتا حادق وفطار','براتا حلو','براتا لحوم وفراخ'].map(c => `<option ${p.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+          </div>
+          <div class="form-field"><label>سعر البيع (ج.م)</label><input type="number" id="pmPrice" value="${p.price}" min="1" /></div>
+          <div class="form-field"><label>الحالة</label><select id="pmActive"><option value="1" ${p.active ? 'selected' : ''}>متاح</option><option value="0" ${!p.active ? 'selected' : ''}>مخفي</option></select></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveProduct('${productId || ''}')">حفظ الصنف</button>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function saveProduct(productId) {
+      const db = loadDB();
+      const name = document.getElementById('pmName').value.trim();
+      const price = Number(document.getElementById('pmPrice').value);
+      if (!name || price <= 0) { alert('أدخل اسماً وسعراً صحيحين.'); return; }
+      if (productId) {
+        const p = db.products.find(x => x.id === productId);
+        p.name = name; p.category = document.getElementById('pmCat').value; p.price = price; p.active = document.getElementById('pmActive').value === '1';
+      } else {
+        const newId = 'PRD-' + String(db.products.length + 1).padStart(2, '0');
+        db.products.push({ id: newId, name, category: document.getElementById('pmCat').value, price, priceSource: 'demo', image: './img (16).jpg', active: document.getElementById('pmActive').value === '1', prepTimeTarget: 7 });
+        db.recipes.push({ productId: newId, items: [{ ingredientId: 'ING-01', qty: 1 }, { ingredientId: 'ING-28', qty: 1 }] });
+      }
+      saveDB(db); closeModal(); renderAll(); showToast('تم تحديث المنيو');
+    }
+
+    function deleteProduct(id) { if (!confirm('حذف الصنف؟')) return; const db = loadDB(); db.products = db.products.filter(p => p.id !== id); saveDB(db); renderAll(); showToast('تم حذف الصنف'); }
+
+    function renderRecipesTab() {
+      const db = loadDB();
+      const sel = document.getElementById('recipeProductSelect');
+      const curPid = sel.value || db.products[0]?.id;
+      sel.innerHTML = db.products.map(p => `<option value="${p.id}">${p.name} (${p.price} ج.م)</option>`).join('');
+      sel.value = curPid;
+      document.getElementById('recipeAddIngSelect').innerHTML = db.ingredients.map(i => `<option value="${i.id}">${i.name} (${i.unitCost} ج.م/${i.unit})</option>`).join('');
+      const prod = db.products.find(p => p.id === curPid);
+      const rec = db.recipes.find(r => r.productId === curPid) || { productId: curPid, items: [] };
+      const ingMap = Object.fromEntries(db.ingredients.map(i => [i.id, i]));
+      const totalCost = rec.items.reduce((s, it) => s + it.qty * (ingMap[it.ingredientId]?.unitCost || 0), 0);
+      const grossProfit = prod.price - totalCost;
+      const fcPct = prod.price > 0 ? (totalCost / prod.price) * 100 : 0;
+      document.getElementById('recipeSummaryStrip').innerHTML = `
+        <div class="stat-box"><div class="lbl">سعر البيع</div><div class="val">${formatEGP(prod.price)}</div></div>
+        <div class="stat-box"><div class="lbl">تكلفة الوصفة</div><div class="val">${totalCost.toFixed(2)} ج.م</div></div>
+        <div class="stat-box"><div class="lbl">مجمل الربح / قطعة</div><div class="val" style="color:var(--status-success)">${grossProfit.toFixed(2)} ج.م</div></div>
+        <div class="stat-box"><div class="lbl">نسبة تكلفة الغذاء %</div><div class="val" style="color:${fcPct > 35 ? 'var(--status-danger)' : 'var(--status-success)'}">${fcPct.toFixed(1)}%</div></div>
+      `;
+      document.getElementById('recipeIngredientsBody').innerHTML = rec.items.map(it => {
+        const ing = ingMap[it.ingredientId];
+        return `<tr><td><strong>${ing?.name || it.ingredientId}</strong></td><td>${it.qty}</td><td>${ing?.unit || ''}</td><td>${(ing?.unitCost || 0).toFixed(2)} ج.م</td><td><strong>${(it.qty * (ing?.unitCost || 0)).toFixed(2)} ج.م</strong></td><td><button class="btn btn-sm btn-outline" onclick="removeRecipeIngredient('${curPid}','${it.ingredientId}')">إزالة</button></td></tr>`;
+      }).join('');
+    }
+    function addIngredientToRecipe() {
+      const db = loadDB(); const pid = document.getElementById('recipeProductSelect').value; const ingId = document.getElementById('recipeAddIngSelect').value; const qty = Number(document.getElementById('recipeAddQty').value);
+      if (qty <= 0) return;
+      let rec = db.recipes.find(r => r.productId === pid); if (!rec) { rec = { productId: pid, items: [] }; db.recipes.push(rec); }
+      const ex = rec.items.find(i => i.ingredientId === ingId); if (ex) ex.qty = qty; else rec.items.push({ ingredientId: ingId, qty });
+      saveDB(db); renderAll(); showToast('تم تحديث الوصفة');
+    }
+    function removeRecipeIngredient(pid, ingId) { const db = loadDB(); const rec = db.recipes.find(r => r.productId === pid); if (rec) rec.items = rec.items.filter(i => i.ingredientId !== ingId); saveDB(db); renderAll(); }
+
+    function renderInventoryTab() {
+      const db = loadDB();
+      const q = document.getElementById('invSearch').value.toLowerCase();
+      const flt = document.getElementById('invFilter').value;
+      const expLimit = addDays(TODAY_ISO, 5);
+      const totalVal = db.ingredients.reduce((s, i) => s + i.stock * i.unitCost, 0);
+      const lowCnt = db.ingredients.filter(i => i.stock <= i.minStock).length;
+      const expCnt = db.ingredients.filter(i => i.expiryDate <= expLimit).length;
+      document.getElementById('invSummaryStrip').innerHTML = `
+        <div class="stat-box"><div class="lbl">عدد الخامات</div><div class="val">${db.ingredients.length}</div></div>
+        <div class="stat-box"><div class="lbl">قيمة المخزون</div><div class="val">${formatEGP(totalVal)}</div></div>
+        <div class="stat-box"><div class="lbl">نواقص المخزون</div><div class="val" style="color:var(--status-danger)">${lowCnt}</div></div>
+        <div class="stat-box"><div class="lbl">قرب الانتهاء (&le;5 أيام)</div><div class="val" style="color:var(--status-warning)">${expCnt}</div></div>
+      `;
+      const list = db.ingredients.filter(i => { if (!i.name.toLowerCase().includes(q)) return false; if (flt === 'LOW') return i.stock <= i.minStock; if (flt === 'EXP') return i.expiryDate <= expLimit; return true; });
+      document.getElementById('inventoryBody').innerHTML = list.map(i => {
+        const isLow = i.stock <= i.minStock, isExp = i.expiryDate <= expLimit;
+        const badge = isLow ? '<span class="badge badge-danger">نقص مخزون</span>' : (isExp ? '<span class="badge badge-warning">قرب الانتهاء</span>' : '<span class="badge badge-success">سليم</span>');
+        return `<tr><td><strong>${i.name}</strong></td><td>${i.category}</td><td><strong>${i.stock}</strong> ${i.unit}</td><td>${i.minStock} ${i.unit}</td><td>${i.unitCost.toFixed(2)} ج.م</td><td><strong>${formatEGP(i.stock * i.unitCost)}</strong></td><td>${i.expiryDate}</td><td>${badge}</td><td style="white-space:nowrap"><button class="btn btn-sm btn-outline" onclick="openIngredientModal('${i.id}')">تعديل</button> <button class="btn btn-sm btn-outline" onclick="deleteIngredient('${i.id}')">حذف</button></td></tr>`;
+      }).join('');
+      const ingMap = Object.fromEntries(db.ingredients.map(i => [i.id, i]));
+      document.getElementById('movementsBody').innerHTML = db.movements.slice(0, 25).map(m => `
+        <tr><td>${m.date}</td><td>${ingMap[m.ingredientId]?.name || m.ingredientId}</td><td><span class="badge ${m.qtyDelta >= 0 ? 'badge-success' : 'badge-warning'}">${m.type}</span></td><td style="font-weight:700;color:${m.qtyDelta >= 0 ? 'var(--status-success)' : 'var(--status-danger)'}">${m.qtyDelta >= 0 ? '+' : ''}${m.qtyDelta}</td><td>${m.reference}</td><td>${m.note}</td></tr>
+      `).join('');
+    }
+    function openIngredientModal(ingId = null) {
+      const db = loadDB();
+      const ing = ingId ? db.ingredients.find(i => i.id === ingId) : { name: '', category: 'بروتين', unit: 'جم', stock: 1000, minStock: 300, unitCost: 0.3, expiryDate: addDays(TODAY_ISO, 14) };
+      document.getElementById('modalTitle').textContent = ingId ? `تعديل ${ing.name}` : 'إضافة خامة';
+      document.getElementById('modalBody').innerHTML = `
+        <div class="form-grid">
+          <div class="form-field"><label>الاسم</label><input id="imName" value="${ing.name}" /></div>
+          <div class="form-field"><label>التصنيف</label><input id="imCat" value="${ing.category}" /></div>
+          <div class="form-field"><label>الوحدة</label><input id="imUnit" value="${ing.unit}" /></div>
+          <div class="form-field"><label>الرصيد الحالي</label><input type="number" step="0.1" id="imStock" value="${ing.stock}" /></div>
+          <div class="form-field"><label>الحد الأدنى</label><input type="number" step="0.1" id="imMin" value="${ing.minStock}" /></div>
+          <div class="form-field"><label>تكلفة الوحدة (ج.م)</label><input type="number" step="0.01" id="imCost" value="${ing.unitCost}" /></div>
+          <div class="form-field"><label>تاريخ الانتهاء</label><input type="date" id="imExp" value="${ing.expiryDate}" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveIngredient('${ingId || ''}')">حفظ الخامة</button>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function saveIngredient(ingId) {
+      const db = loadDB(); const name = document.getElementById('imName').value.trim(); if (!name) return;
+      const obj = { name, category: document.getElementById('imCat').value.trim(), unit: document.getElementById('imUnit').value.trim(), stock: Number(document.getElementById('imStock').value), minStock: Number(document.getElementById('imMin').value), unitCost: Number(document.getElementById('imCost').value), expiryDate: document.getElementById('imExp').value };
+      if (ingId) Object.assign(db.ingredients.find(i => i.id === ingId), obj);
+      else db.ingredients.push({ id: 'ING-' + String(db.ingredients.length + 1).padStart(2, '0'), supplierId: db.suppliers[0]?.id, ...obj });
+      saveDB(db); closeModal(); renderAll(); showToast('تم تحديث الخامة وتكاليف الوصفات');
+    }
+    function deleteIngredient(id) { if (!confirm('حذف الخامة؟')) return; const db = loadDB(); db.ingredients = db.ingredients.filter(i => i.id !== id); saveDB(db); renderAll(); }
+
+    function renderSuppliersTab() {
+      const db = loadDB();
+      document.getElementById('purSupplier').innerHTML = db.suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      const ingSel = document.getElementById('purIngredient'); const prevIng = ingSel.value;
+      ingSel.innerHTML = db.ingredients.map(i => `<option value="${i.id}">${i.name} (${i.unit})</option>`).join('');
+      if (prevIng) ingSel.value = prevIng;
+      const selIng = db.ingredients.find(i => i.id === ingSel.value) || db.ingredients[0];
+      if (!document.getElementById('purUnitCost').value) document.getElementById('purUnitCost').value = selIng.unitCost;
+      document.getElementById('suppliersBody').innerHTML = db.suppliers.map(s => {
+        const spend = db.purchases.filter(p => p.supplierId === s.id).reduce((sum, p) => sum + p.totalCost, 0);
+        return `<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.category}</td><td>${s.contact}</td><td>${s.leadDays} يوم</td><td><strong>${formatEGP(spend)}</strong></td></tr>`;
+      }).join('');
+      const supMap = Object.fromEntries(db.suppliers.map(s => [s.id, s.name]));
+      const ingMap = Object.fromEntries(db.ingredients.map(i => [i.id, i]));
+      document.getElementById('purchasesBody').innerHTML = [...db.purchases].reverse().map(p => `<tr><td>${p.id}</td><td>${p.date}</td><td>${supMap[p.supplierId] || p.supplierId}</td><td>${ingMap[p.ingredientId]?.name || p.ingredientId}</td><td>${p.qty}</td><td>${p.unitCost.toFixed(2)} ج.م</td><td><strong>${formatEGP(p.totalCost)}</strong></td></tr>`).join('');
+    }
+    function recordPurchase() {
+      const db = loadDB(); const supplierId = document.getElementById('purSupplier').value; const ingredientId = document.getElementById('purIngredient').value;
+      const qty = Number(document.getElementById('purQty').value); const unitCost = Number(document.getElementById('purUnitCost').value);
+      if (qty <= 0 || unitCost <= 0) return;
+      const ing = db.ingredients.find(i => i.id === ingredientId); ing.stock = Number((ing.stock + qty).toFixed(2)); ing.unitCost = unitCost;
+      const id = 'PUR-' + String(db.purchases.length + 1).padStart(2, '0');
+      db.purchases.push({ id, date: TODAY_ISO, supplierId, ingredientId, qty, unitCost, totalCost: qty * unitCost });
+      db.movements.unshift({ id: 'MOV-' + Date.now().toString().slice(-5), date: TODAY_ISO, ingredientId, type: 'شراء وتوريد', qtyDelta: qty, unitCost, reference: id, note: 'توريد للمخزن' });
+      saveDB(db); renderAll(); showToast('تم تسجيل فاتورة الشراء وتحديث الرصيد');
+    }
+    function openSupplierModal() {
+      document.getElementById('modalTitle').textContent = 'إضافة مورد';
+      document.getElementById('modalBody').innerHTML = `
+        <div class="form-grid">
+          <div class="form-field"><label>اسم المورد</label><input id="smName" /></div>
+          <div class="form-field"><label>التخصص</label><input id="smCat" value="توريدات عامة" /></div>
+          <div class="form-field"><label>الهاتف</label><input id="smPhone" /></div>
+          <div class="form-field"><label>مدة التوريد (أيام)</label><input type="number" id="smLead" value="1" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveSupplier()">حفظ المورد</button>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function saveSupplier() {
+      const db = loadDB(); const name = document.getElementById('smName').value.trim(); if (!name) return;
+      db.suppliers.push({ id: 'SUP-' + (db.suppliers.length + 1), name, category: document.getElementById('smCat').value, contact: document.getElementById('smPhone').value, leadDays: Number(document.getElementById('smLead').value) });
+      saveDB(db); closeModal(); renderAll(); showToast('تمت إضافة المورد');
+    }
+
+    function renderWasteTab() {
+      const db = loadDB();
+      document.getElementById('wasteIng').innerHTML = db.ingredients.map(i => `<option value="${i.id}">${i.name} (${i.unitCost} ج.م/${i.unit})</option>`).join('');
+      const ingMap = Object.fromEntries(db.ingredients.map(i => [i.id, i]));
+      const totalLoss = db.waste.reduce((s, w) => s + w.qty * (ingMap[w.ingredientId]?.unitCost ?? w.unitCost), 0);
+      const byReason = {}; db.waste.forEach(w => { const l = w.qty * (ingMap[w.ingredientId]?.unitCost ?? w.unitCost); byReason[w.reason] = (byReason[w.reason] || 0) + l; });
+      const topReason = Object.keys(byReason).sort((a, b) => byReason[b] - byReason[a])[0] || 'لا يوجد';
+      document.getElementById('wasteSummaryStrip').innerHTML = `
+        <div class="stat-box"><div class="lbl">عدد حالات الهالك</div><div class="val">${db.waste.length}</div></div>
+        <div class="stat-box"><div class="lbl">إجمالي الخسارة المالية</div><div class="val" style="color:var(--status-danger)">${formatEGP(totalLoss)}</div></div>
+        <div class="stat-box"><div class="lbl">أكبر سبب للهالك</div><div class="val" style="font-size:16px">${topReason}</div></div>
+      `;
+      document.getElementById('wasteBody').innerHTML = [...db.waste].reverse().map(w => {
+        const ing = ingMap[w.ingredientId]; const loss = w.qty * (ing?.unitCost ?? w.unitCost);
+        return `<tr><td>${w.id}</td><td>${w.date}</td><td><strong>${ing?.name || w.ingredientId}</strong></td><td>${w.qty} ${ing?.unit || ''}</td><td style="color:var(--status-danger);font-weight:700">${formatEGP(loss)}</td><td>${w.reason}</td><td>${w.shiftName}</td><td>${w.notes}</td><td><button class="btn btn-sm btn-outline" onclick="deleteWaste('${w.id}')">حذف</button></td></tr>`;
+      }).join('');
+    }
+    function recordWaste() {
+      const db = loadDB(); const ingredientId = document.getElementById('wasteIng').value; const qty = Number(document.getElementById('wasteQty').value);
+      if (qty <= 0) return;
+      const ing = db.ingredients.find(i => i.id === ingredientId); ing.stock = Math.max(0, Number((ing.stock - qty).toFixed(2)));
+      const id = 'WST-' + String(db.waste.length + 1).padStart(2, '0'); const reason = document.getElementById('wasteReason').value;
+      db.waste.push({ id, date: TODAY_ISO, ingredientId, qty, unitCost: ing.unitCost, reason, shiftName: document.getElementById('wasteShift').value, notes: document.getElementById('wasteNotes').value });
+      db.movements.unshift({ id: 'MOV-' + Date.now().toString().slice(-5), date: TODAY_ISO, ingredientId, type: 'هالك', qtyDelta: -qty, unitCost: ing.unitCost, reference: id, note: reason });
+      saveDB(db); renderAll(); showToast('تم تسجيل الهالك وخصمه من المخزون');
+    }
+    function deleteWaste(id) { const db = loadDB(); db.waste = db.waste.filter(w => w.id !== id); saveDB(db); renderAll(); }
+
+    function renderShiftsTab() {
+      const db = loadDB();
+      const empMap = Object.fromEntries(db.employees.map(e => [e.id, e]));
+      const recentShifts = [...db.shifts].reverse().slice(0, 14);
+      document.getElementById('shiftsBody').innerHTML = recentShifts.map(sh => {
+        const shOrders = db.orders.filter(o => o.shiftId === sh.id && o.status === 'مكتمل');
+        const cashSales = shOrders.filter(o => o.paymentMethod === 'كاش').reduce((s, o) => s + o.total, 0);
+        const nonCash = shOrders.filter(o => o.paymentMethod !== 'كاش').reduce((s, o) => s + o.total, 0);
+        const expected = sh.openingCash + cashSales;
+        const variance = sh.status === 'مغلقة' ? (sh.actualCash - expected) : 0;
+        const varClass = variance < 0 ? 'badge-danger' : (variance > 0 ? 'badge-info' : 'badge-success');
+        return `<tr><td><strong>${sh.id}</strong></td><td>${sh.date}</td><td>${sh.name}</td><td>${empMap[sh.cashierId]?.name || sh.cashierId}</td><td>${shOrders.length}</td><td>${formatEGP(cashSales)}</td><td>${formatEGP(nonCash)}</td><td><strong>${formatEGP(expected)}</strong></td><td>${sh.status === 'مغلقة' ? formatEGP(sh.actualCash) : '—'}</td><td>${sh.status === 'مغلقة' ? `<span class="badge ${varClass}">${variance >= 0 ? '+' : ''}${variance} ج.م</span>` : '<span class="badge badge-warning">مفتوحة</span>'}</td><td>${sh.status === 'مفتوحة' ? `<button class="btn btn-sm btn-primary" onclick="closeShiftModal('${sh.id}', ${expected})">إقفال ومطابقة</button>` : 'مغلقة'}</td></tr>`;
+      }).join('');
+      document.getElementById('employeesBody').innerHTML = db.employees.map(e => `<tr><td>${e.id}</td><td><strong>${e.name}</strong></td><td>${e.role}</td><td>${e.shiftPref}</td><td>${e.hourlyRate} ج.م/ساعة</td><td>${e.phone}</td><td><button class="btn btn-sm btn-outline" onclick="deleteEmployee('${e.id}')">حذف</button></td></tr>`).join('');
+    }
+    function closeShiftModal(shiftId, expected) {
+      document.getElementById('modalTitle').textContent = `مطابقة النقدية — ${shiftId}`;
+      document.getElementById('modalBody').innerHTML = `
+        <p style="margin-bottom:10px;font-size:13px">النقدية المتوقعة بالدرج (رصيد البداية + مبيعات الكاش): <strong>${formatEGP(expected)}</strong></p>
+        <div class="form-field"><label>النقدية الفعلية المعدودة (ج.م)</label><input type="number" id="closeActualCash" value="${expected}" /></div>
+        <button class="btn btn-success" onclick="confirmCloseShift('${shiftId}')">تأكيد إقفال الوردية</button>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function confirmCloseShift(shiftId) { const db = loadDB(); const sh = db.shifts.find(s => s.id === shiftId); sh.actualCash = Number(document.getElementById('closeActualCash').value); sh.status = 'مغلقة'; saveDB(db); closeModal(); renderAll(); showToast(`تم إقفال الوردية ${shiftId}`); }
+    function openNewShift() { const db = loadDB(); const id = `SHF-${TODAY_ISO}-${db.shifts.length + 1}`; db.shifts.push({ id, date: TODAY_ISO, name: 'وردية إضافية', timeRange: '16:00 - 00:00', cashierId: 'EMP-7', openingCash: 2000, actualCash: 0, status: 'مفتوحة' }); saveDB(db); renderAll(); showToast('تم فتح وردية جديدة'); }
+    function openEmployeeModal() {
+      document.getElementById('modalTitle').textContent = 'إضافة موظف';
+      document.getElementById('modalBody').innerHTML = `
+        <div class="form-grid">
+          <div class="form-field"><label>الاسم بالكامل</label><input id="emName" /></div>
+          <div class="form-field"><label>الوظيفة</label><input id="emRole" value="كاشير / POS" /></div>
+          <div class="form-field"><label>الوردية</label><select id="emShift"><option>صباحية</option><option>مسائية</option></select></div>
+          <div class="form-field"><label>أجر الساعة (ج.م)</label><input type="number" id="emRate" value="45" /></div>
+          <div class="form-field"><label>الهاتف</label><input id="emPhone" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveEmployee()">حفظ الموظف</button>
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function saveEmployee() { const db = loadDB(); const name = document.getElementById('emName').value.trim(); if (!name) return; db.employees.push({ id: 'EMP-' + (db.employees.length + 1), name, role: document.getElementById('emRole').value, shiftPref: document.getElementById('emShift').value, hourlyRate: Number(document.getElementById('emRate').value), phone: document.getElementById('emPhone').value, active: true }); saveDB(db); closeModal(); renderAll(); showToast('تمت إضافة الموظف'); }
+    function deleteEmployee(id) { const db = loadDB(); db.employees = db.employees.filter(e => e.id !== id); saveDB(db); renderAll(); }
+
+    function renderExpensesTab() {
+      const db = loadDB();
+      document.getElementById('expensesBody').innerHTML = [...db.expenses].sort((a, b) => b.date.localeCompare(a.date)).map(e => `<tr><td>${e.id}</td><td>${e.date}</td><td><span class="badge badge-neutral">${e.category}</span></td><td>${e.description}</td><td>${e.paymentMethod}</td><td><strong>${formatEGP(e.amount)}</strong></td><td><button class="btn btn-sm btn-outline" onclick="deleteExpense('${e.id}')">حذف</button></td></tr>`).join('');
+    }
+    function recordExpense() {
+      const db = loadDB(); const amount = Number(document.getElementById('expAmount').value); const desc = document.getElementById('expDesc').value.trim();
+      if (!desc || amount <= 0) { alert('أدخل الوصف والمبلغ.'); return; }
+      db.expenses.push({ id: 'EXP-' + (101 + db.expenses.length), date: document.getElementById('expDate').value || TODAY_ISO, category: document.getElementById('expCat').value, description: desc, amount, paymentMethod: document.getElementById('expPay').value });
+      saveDB(db); document.getElementById('expDesc').value = ''; renderAll(); showToast('تم تسجيل المصروف');
+    }
+    function deleteExpense(id) { const db = loadDB(); db.expenses = db.expenses.filter(e => e.id !== id); saveDB(db); renderAll(); }
+
+    function downloadCSV(filename, rows) {
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click();
+    }
+    function exportOrdersCSV() { const db = loadDB(); downloadCSV('krabrata-orders-ar.csv', [['رقم الطلب','التاريخ','النوع','المجموع','الخصم','الإجمالي','الدفع','الحالة'], ...db.orders.map(o => [o.id, o.createdAt, o.type, o.subtotal, o.discount, o.total, o.paymentMethod, o.status])]); }
+    function exportInventoryCSV() { const db = loadDB(); downloadCSV('krabrata-inventory-ar.csv', [['الكود','الخامة','التصنيف','الرصيد','الحد الأدنى','الوحدة','التكلفة','القيمة','الانتهاء'], ...db.ingredients.map(i => [i.id, i.name, i.category, i.stock, i.minStock, i.unit, i.unitCost, (i.stock * i.unitCost).toFixed(2), i.expiryDate])]); }
+    function exportWasteCSV() { const db = loadDB(); const ingMap = Object.fromEntries(db.ingredients.map(i => [i.id, i])); downloadCSV('krabrata-waste-ar.csv', [['الكود','التاريخ','الخامة','الكمية','الخسارة','السبب','الوردية'], ...db.waste.map(w => [w.id, w.date, ingMap[w.ingredientId]?.name || w.ingredientId, w.qty, (w.qty * (ingMap[w.ingredientId]?.unitCost ?? w.unitCost)).toFixed(2), w.reason, w.shiftName])]); }
+    function exportExpensesCSV() { const db = loadDB(); downloadCSV('krabrata-expenses-ar.csv', [['الكود','التاريخ','البند','الوصف','الدفع','المبلغ'], ...db.expenses.map(e => [e.id, e.date, e.category, e.description, e.paymentMethod, e.amount])]); }
+
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+    document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
+
+    function renderAll() {
+      renderPOSMenu(); renderCart(); renderOrdersTable(); renderMenuMgr(); renderRecipesTab();
+      renderInventoryTab(); renderSuppliersTab(); renderWasteTab(); renderShiftsTab(); renderExpensesTab();
+    }
+
+    ['posSearch','posCategory'].forEach(id => document.getElementById(id).addEventListener('input', renderPOSMenu));
+    ['orderSearch','orderStatusFilter','orderTypeFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderOrdersTable));
+    ['menuSearch','menuCatFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderMenuMgr));
+    document.getElementById('recipeProductSelect').addEventListener('change', renderRecipesTab);
+    ['invSearch','invFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderInventoryTab));
+    document.getElementById('purIngredient').addEventListener('change', () => {
+      const db = loadDB(); const ing = db.ingredients.find(i => i.id === document.getElementById('purIngredient').value);
+      if (ing) document.getElementById('purUnitCost').value = ing.unitCost;
+    });
+    document.getElementById('clockLabel').textContent = new Date().toLocaleDateString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric' });
+    renderAll();
+  </script>
+</body>
+</html>
